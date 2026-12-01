@@ -74,7 +74,7 @@ These can't be set in the admin. They're written into the page files, so send me
 ## 5. Things to confirm
 
 - [ ] **Home page photo** (`assets/images/hero.jpg`). Does it show members of Royal Temple Worship Centre? If not, send a replacement, at least 2048 × 1365 px, landscape.
-- [ ] **Web address (domain).** Once the live address is known, I'll add it to every page so links shared on WhatsApp or Facebook show the title, description and sharing image.
+- [ ] **Web address (domain).** Connect the church's domain in Netlify (Domain management). The build then puts it in every page, so links shared on WhatsApp or Facebook show the title, description and sharing image, and makes the sitemap for Google.
 - [ ] **Time zone note.** The service times say "All times are GMT". Is that right?
 
 ## 6. Before the site goes live (technical)

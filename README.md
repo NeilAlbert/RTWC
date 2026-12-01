@@ -121,6 +121,24 @@ gallery use `FACEBOOK_PAGE_ID` and `FB_PAGE_ACCESS_TOKEN`. They are Supabase sec
 only by the `feeds` function, never put in browser code. The Watch Live page embeds a
 stream when the provider allows it and otherwise links to it.
 
+## Search engines and link previews
+
+Every public page has a unique title and description in its HTML. When Netlify builds
+the site, `tools/build-site.mjs` also fills the `<!-- seo:head -->` line in each public
+page with:
+
+- a canonical link, `og:url` and a share image (`assets/images/hero.jpg`);
+- on the home page, a Church description (JSON-LD) with the address, phone and email
+  from Admin > Settings. Empty settings and `[ADD: ...]` placeholders are left out.
+
+It also writes `sitemap.xml` with the public pages and adds a `Sitemap:` line to
+`robots.txt`. The address used is Netlify's main address for the site, or `SITE_URL`
+when that is set in Netlify (Site configuration > Environment variables), for example
+to use the church's own domain. The Church details are read at build time, so after
+changing the address, phone or email in the admin, trigger a new deploy in Netlify.
+A new public page needs the `<!-- seo:head -->` line to be listed in the sitemap.
+After going live, submit `https://<site-domain>/sitemap.xml` in Google Search Console.
+
 ## Event calendar
 
 The Events page shows the calendar feed address, served by the `feeds` function at
