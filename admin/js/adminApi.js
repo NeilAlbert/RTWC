@@ -31,7 +31,7 @@ export const api = {
   upload: (path, formData) => handle('POST', path, formData),
   /** The password is sent exactly as typed. */
   login: (email, password) => handle('POST', '/auth/login', { email, password }),
-  /** Google and Apple sign-in: which are switched on, start one, finish one on the way back. */
+  /** Google sign-in: whether it is switched on, start it, finish it on the way back. */
   oauthProviders: () => enabledProviders(),
   startOAuth: (provider) => startOAuth(provider),
   finishOAuth: () => finishOAuth(),

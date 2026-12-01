@@ -1060,7 +1060,7 @@ textarea.input {
   margin-bottom: var(--space-16);
 }
 
-/* Sign in with Google or Apple: under the form, after an "or" rule. */
+/* Sign in with Google: under the form, after an "or" rule. */
 .login-oauth {
   display: grid;
   gap: var(--space-12);

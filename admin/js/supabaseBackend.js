@@ -751,11 +751,11 @@ async function confirmAdmin(user, session) {
 }
 
 // ---------------------------------------------------------------------------
-// Sign in with Google or Apple (Supabase Auth). Sign-in only: new accounts are
+// Sign in with Google (Supabase Auth). Sign-in only: new accounts are
 // refused by Supabase while "Allow new users to sign up" is off, and an account
 // that is not in public.admins is signed out again by confirmAdmin().
 // ---------------------------------------------------------------------------
-export const OAUTH_PROVIDERS = ['google', 'apple'];
+export const OAUTH_PROVIDERS = ['google'];
 
 /** The providers switched on in Supabase (Authentication > Sign In / Providers), or [] when that cannot be read. */
 export async function enabledProviders() {
@@ -773,7 +773,7 @@ export async function enabledProviders() {
   }
 }
 
-/** Sends the browser to Google or Apple. It comes back to the login page. */
+/** Sends the browser to Google. It comes back to the login page. */
 export async function startOAuth(provider) {
   if (!OAUTH_PROVIDERS.includes(provider)) return fail(400, FAILED);
   const { error } = await db.auth.signInWithOAuth({
@@ -784,7 +784,7 @@ export async function startOAuth(provider) {
 }
 
 /**
- * Finishes a Google or Apple sign-in when the login page is opened on the way
+ * Finishes a Google sign-in when the login page is opened on the way
  * back. Resolves to null when this page load is not a return from one.
  */
 export async function finishOAuth() {

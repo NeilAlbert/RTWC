@@ -66,7 +66,7 @@
         persistSession: true,
         autoRefreshToken: true,
         // Only the login page takes a session from the address bar: that is where
-        // Google and Apple sign-ins come back to.
+        // Google sign-ins come back to.
         detectSessionInUrl: isLoginPage,
         flowType: 'implicit',
       },

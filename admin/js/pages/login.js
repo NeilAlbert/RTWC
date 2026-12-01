@@ -1,9 +1,9 @@
 /**
- * admin/js/pages/login.js: the login form, and the Google and Apple buttons.
+ * admin/js/pages/login.js: the login form, and the Google button.
  *
  * adminAuth.js has already run in the <head>: with a live token it has sent the
  * browser to the dashboard, and it never redirects this page to itself.
- * A Google or Apple sign-in comes back to this page; finishOAuth() checks the
+ * A Google sign-in comes back to this page; finishOAuth() checks the
  * account is an admin before going on to the dashboard.
  */
 import { api } from '../adminApi.js';
@@ -53,7 +53,7 @@ function failureMessage(result) {
 showBanner(notice, NOTICES[auth.takeNotice()] || '');
 
 // ---------------------------------------------------------------------------
-// Google and Apple
+// Google
 // ---------------------------------------------------------------------------
 const oauthBox = document.getElementById('login-oauth');
 const oauthButtons = Array.from(document.querySelectorAll('.oauth-button'));
@@ -87,7 +87,7 @@ oauthButtons.forEach((button) => {
     showBanner(error, '');
     oauthButtons.forEach((other) => { other.disabled = true; });
     const result = await api.startOAuth(button.dataset.provider);
-    // On success the browser is already leaving for Google or Apple.
+    // On success the browser is already leaving for Google.
     if (!result.ok) {
       showBanner(error, result.message);
       oauthButtons.forEach((other) => { other.disabled = false; });
