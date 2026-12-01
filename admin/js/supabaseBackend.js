@@ -735,15 +735,79 @@ async function logIn(body) {
     if (error.status === 429) return fail(429, 'Too many attempts. Wait a few minutes, then try again.');
     return fail(401, WRONG_LOGIN);
   }
-  // Signed in, but only people listed in public.admins may use the admin.
-  const { data: admin, error: adminError } = await db.from('admins').select('name').eq('user_id', data.user.id).maybeSingle();
+  return confirmAdmin(data.user, data.session);
+}
+
+/** Signed in, but only people listed in public.admins may use the admin. Anyone else is signed out again. */
+async function confirmAdmin(user, session) {
+  const { data: admin, error: adminError } = await db.from('admins').select('name').eq('user_id', user.id).maybeSingle();
   if (adminError || !admin) {
     auth.markSigningOut();
     await db.auth.signOut({ scope: 'local' });
     if (adminError) return fail(500, FAILED);
     return fail(403, 'This account is not an admin of this website.');
   }
-  return ok({ token: data.session.access_token, admin: { name: admin.name, email: data.user.email } }, 'Logged in.');
+  return ok({ token: session.access_token, admin: { name: admin.name, email: user.email } }, 'Logged in.');
+}
+
+// ---------------------------------------------------------------------------
+// Sign in with Google or Apple (Supabase Auth). Sign-in only: new accounts are
+// refused by Supabase while "Allow new users to sign up" is off, and an account
+// that is not in public.admins is signed out again by confirmAdmin().
+// ---------------------------------------------------------------------------
+export const OAUTH_PROVIDERS = ['google', 'apple'];
+
+/** The providers switched on in Supabase (Authentication > Sign In / Providers), or [] when that cannot be read. */
+export async function enabledProviders() {
+  try {
+    const response = await fetch(`${window.RTWC_SUPABASE.url}/auth/v1/settings`, {
+      headers: { apikey: window.RTWC_SUPABASE.anonKey },
+      cache: 'no-store',
+    });
+    if (!response.ok) return [];
+    const settings = await response.json();
+    const external = (settings && settings.external) || {};
+    return OAUTH_PROVIDERS.filter((provider) => external[provider] === true);
+  } catch {
+    return [];
+  }
+}
+
+/** Sends the browser to Google or Apple. It comes back to the login page. */
+export async function startOAuth(provider) {
+  if (!OAUTH_PROVIDERS.includes(provider)) return fail(400, FAILED);
+  const { error } = await db.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: `${window.location.origin}/admin/login.html` },
+  });
+  return error ? fail(error.status || 0, UNREACHABLE) : ok(null, 'Opening the sign-in page.');
+}
+
+/**
+ * Finishes a Google or Apple sign-in when the login page is opened on the way
+ * back. Resolves to null when this page load is not a return from one.
+ */
+export async function finishOAuth() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const query = new URLSearchParams(window.location.search);
+  const providerError = params.get('error') || query.get('error');
+  const returning = providerError || params.get('access_token');
+  if (!returning) return null;
+  // Take the tokens and messages out of the address bar at once.
+  window.history.replaceState(null, '', window.location.pathname);
+
+  if (providerError) {
+    const description = `${params.get('error_description') || query.get('error_description') || ''}`;
+    if (/sign ?ups? not allowed|signups not allowed|user not found/i.test(description)) {
+      return fail(403, 'This account is not an admin of this website.');
+    }
+    if (providerError === 'access_denied') return fail(400, 'The sign-in was cancelled.');
+    return fail(401, 'The sign-in could not be completed. Try again, or log in with your email and password.');
+  }
+
+  const { data, error } = await db.auth.getSession();
+  if (error || !data.session) return fail(401, 'The sign-in could not be completed. Try again, or log in with your email and password.');
+  return confirmAdmin(data.session.user, data.session);
 }
 
 async function me() {

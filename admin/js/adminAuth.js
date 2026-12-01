@@ -65,7 +65,10 @@
         storageKey: SESSION_KEY,
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false,
+        // Only the login page takes a session from the address bar: that is where
+        // Google and Apple sign-ins come back to.
+        detectSessionInUrl: isLoginPage,
+        flowType: 'implicit',
       },
     })
     : null;

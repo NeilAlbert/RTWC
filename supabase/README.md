@@ -37,6 +37,34 @@ select id, 'Their name' from auth.users where lower(email) = lower('their@email.
 
 Public sign-ups should stay turned off (Authentication > Sign In / Providers).
 
+## Sign in with Google or Apple (admin)
+
+The admin login page shows "Continue with Google" and "Continue with Apple" only for the providers switched on in Supabase. They are for **existing admins only**: with "Allow new users to sign up" off, Supabase refuses anyone without an account, and an account that is not in `public.admins` is signed out with "This account is not an admin of this website". Supabase links a Google or Apple sign-in to the admin account with the **same email address**, so each admin must use a Google or Apple account with the email of their admin account. The password stays: it is still needed to restore a backup and to change the password.
+
+**Both providers use these addresses**
+
+| What | Value |
+|---|---|
+| Callback (redirect) URL | `https://wczpdntfozlrfrjyvwdc.supabase.co/auth/v1/callback` |
+| Site address | `https://royal-temple-worship-centre.netlify.app` |
+
+In Supabase, Authentication > URL Configuration: set **Site URL** to the site address, and add `https://royal-temple-worship-centre.netlify.app/admin/login.html` to **Redirect URLs** (add the custom domain's `/admin/login.html` too when there is one).
+
+**Google** (free)
+
+1. Google Cloud Console (console.cloud.google.com): create a project, for example "RTWC website".
+2. APIs & Services > OAuth consent screen: User type External. App name "Royal Temple Worship Centre admin", your support email, authorised domains `supabase.co` and `netlify.app`. Scopes: email, profile, openid. Add each admin's Gmail under Test users, or publish the app.
+3. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application. Authorised JavaScript origins: the site address. Authorised redirect URIs: the callback URL above.
+4. Supabase > Authentication > Sign In / Providers > Google: switch on, paste the Client ID and Client Secret, save.
+
+**Apple** (needs the Apple Developer Program, about US$99 a year)
+
+1. developer.apple.com > Certificates, Identifiers & Profiles > Identifiers: make an App ID with "Sign in with Apple" ticked, then a **Services ID** (for example `org.royaltemple.admin`) with "Sign in with Apple" ticked. Configure it: primary App ID the one just made, domain `wczpdntfozlrfrjyvwdc.supabase.co`, return URL the callback URL above.
+2. Keys: make a key with "Sign in with Apple", download the `.p8` file once, and note its Key ID and your Team ID.
+3. Supabase > Authentication > Sign In / Providers > Apple: switch on. Client ID = the Services ID. Secret Key = a signed secret made from the `.p8` file, Key ID, Team ID and Services ID (Supabase's Apple guide links a generator). Save.
+4. **Apple's secret expires after 6 months.** Put a reminder in the calendar to make a new one and paste it in Supabase, or "Continue with Apple" stops working.
+5. When signing in, choose **Share My Email**. "Hide My Email" gives a relay address that does not match the admin account.
+
 ## Facebook and YouTube
 
 Set these under Edge Functions > Secrets. They are the same values as `FB_PAGE_ACCESS_TOKEN`, `PAGE_ID` and `YOUTUBE_API_KEY` in `server/.env`. Until they are set, the live page says it could not check and the gallery points to Facebook.

@@ -9,7 +9,7 @@
  * - status is 0 when Supabase could not be reached.
  * - errors is the list of { field, message } for a rejected form.
  */
-import { handle } from './supabaseBackend.js';
+import { handle, enabledProviders, startOAuth, finishOAuth } from './supabaseBackend.js';
 
 /** Builds "?a=1&b=2" from an object, leaving out empty values. */
 export function query(params = {}) {
@@ -31,4 +31,8 @@ export const api = {
   upload: (path, formData) => handle('POST', path, formData),
   /** The password is sent exactly as typed. */
   login: (email, password) => handle('POST', '/auth/login', { email, password }),
+  /** Google and Apple sign-in: which are switched on, start one, finish one on the way back. */
+  oauthProviders: () => enabledProviders(),
+  startOAuth: (provider) => startOAuth(provider),
+  finishOAuth: () => finishOAuth(),
 };

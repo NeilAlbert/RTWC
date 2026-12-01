@@ -1,8 +1,10 @@
 /**
- * admin/js/pages/login.js: the login form.
+ * admin/js/pages/login.js: the login form, and the Google and Apple buttons.
  *
  * adminAuth.js has already run in the <head>: with a live token it has sent the
  * browser to the dashboard, and it never redirects this page to itself.
+ * A Google or Apple sign-in comes back to this page; finishOAuth() checks the
+ * account is an admin before going on to the dashboard.
  */
 import { api } from '../adminApi.js';
 
@@ -49,6 +51,51 @@ function failureMessage(result) {
 }
 
 showBanner(notice, NOTICES[auth.takeNotice()] || '');
+
+// ---------------------------------------------------------------------------
+// Google and Apple
+// ---------------------------------------------------------------------------
+const oauthBox = document.getElementById('login-oauth');
+const oauthButtons = Array.from(document.querySelectorAll('.oauth-button'));
+
+function goToDashboard() {
+  if (auth.startSession()) {
+    window.location.replace(auth.homeUrl);
+    return true;
+  }
+  showBanner(error, 'This browser is blocking the storage the admin needs to keep you logged in. Allow site data for this address and try again.');
+  return false;
+}
+
+async function setUpOAuth() {
+  const returned = await api.finishOAuth();
+  if (returned) {
+    if (returned.ok && goToDashboard()) return;
+    if (!returned.ok) {
+      showBanner(notice, '');
+      showBanner(error, returned.message);
+    }
+  }
+
+  const enabled = await api.oauthProviders();
+  oauthButtons.forEach((button) => { button.hidden = !enabled.includes(button.dataset.provider); });
+  oauthBox.hidden = enabled.length === 0;
+}
+
+oauthButtons.forEach((button) => {
+  button.addEventListener('click', async () => {
+    showBanner(error, '');
+    oauthButtons.forEach((other) => { other.disabled = true; });
+    const result = await api.startOAuth(button.dataset.provider);
+    // On success the browser is already leaving for Google or Apple.
+    if (!result.ok) {
+      showBanner(error, result.message);
+      oauthButtons.forEach((other) => { other.disabled = false; });
+    }
+  });
+});
+
+setUpOAuth();
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
