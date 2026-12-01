@@ -26,3 +26,6 @@ admin-old/
 
 # Netlify build output (tools/build-site.mjs)
 dist/
+
+# Netlify CLI state (site link), local only
+.netlify/
