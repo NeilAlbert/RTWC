@@ -39,7 +39,7 @@ h2,
 h3 {
   margin: 0 0 var(--space-16);
   font-family: var(--font-heading);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-title);
   color: var(--navy);
   text-wrap: balance;
@@ -85,8 +85,6 @@ dd {
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -328,7 +326,7 @@ main > .wrap {
 .to-add {
   padding: 0 var(--space-4);
   border: 1px dashed var(--gold);
-  border-radius: var(--radius);
+  border-radius: var(--radius-tag);
   font-weight: var(--weight-bold);
 }
 
@@ -351,10 +349,6 @@ main > .wrap {
   background-color: var(--surface-1);
 }
 
-.photo-slot strong {
-  font-size: var(--text-16);
-}
-
 .photo-slot-portrait { aspect-ratio: 4 / 5; }
 .photo-slot-wide { aspect-ratio: 3 / 2; }
 
@@ -372,7 +366,7 @@ main > .wrap {
   min-height: var(--button-height);
   padding: var(--space-8) var(--space-24);
   border: 1px solid var(--navy);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   font-size: var(--text-16);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
@@ -556,7 +550,7 @@ main .service-times li:has(.info-label) {
   width: var(--date-block);
   height: var(--date-block);
   background-color: var(--navy);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   color: var(--text-on-navy);
   line-height: 1;
 }
@@ -564,15 +558,13 @@ main .service-times li:has(.info-label) {
 .date-day {
   font-family: var(--font-heading);
   font-size: var(--text-28);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
 }
 
 .date-month {
   margin-top: var(--space-4);
   font-size: var(--text-12);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--navy-100);
 }
 
@@ -741,7 +733,7 @@ a[aria-disabled="true"] {
   min-height: var(--control-height);
   padding: var(--space-8) var(--space-16);
   border: 1px solid var(--navy-100);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   background-color: transparent;
   color: var(--text-on-navy);
   font-size: var(--text-14);
@@ -785,8 +777,6 @@ a[aria-disabled="true"] {
   margin-right: var(--space-8);
   font-size: var(--text-12);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--gold);
 }
 
@@ -840,7 +830,7 @@ a[aria-disabled="true"] {
   display: block;
   font-family: var(--font-heading);
   font-size: var(--text-18);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
 }
 
 .site-name span span {
@@ -848,8 +838,6 @@ a[aria-disabled="true"] {
   margin-top: 2px;
   font-size: var(--text-12);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -1079,7 +1067,7 @@ textarea {
   padding: var(--space-8) var(--space-12);
   background-color: var(--surface-0);
   border: 1px solid var(--border-input);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   transition: border-color var(--transition);
 }
 
@@ -1216,8 +1204,6 @@ textarea[aria-invalid="true"] {
   font-family: var(--font-body);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--gold); /* gold on navy-900 is 4.7:1 */
 }
 
@@ -1225,7 +1211,7 @@ textarea[aria-invalid="true"] {
   margin-bottom: var(--space-4);
   font-family: var(--font-heading);
   font-size: var(--text-22);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-title);
   color: var(--text-on-navy);
 }
@@ -1233,8 +1219,6 @@ textarea[aria-invalid="true"] {
 .footer-affiliation {
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 .site-footer .contact-details dt,
@@ -1519,7 +1503,7 @@ textarea[aria-invalid="true"] {
   height: var(--space-48);
   margin-bottom: var(--space-12);
   object-fit: cover;
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
 }
 
 /* "Led by" under a ministry's description: one row per leader. */

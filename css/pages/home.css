@@ -43,8 +43,6 @@
 .hero-next dt {
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--gold); /* 4.7:1 on navy-900 */
 }
 
@@ -108,7 +106,7 @@ main .info-panel .service-times li {
   margin-bottom: var(--space-32);
   font-family: var(--font-heading);
   font-size: var(--text-h3);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: 1.35;
   color: var(--navy);
 }
@@ -157,7 +155,7 @@ main .info-panel .service-times li {
   padding-top: 3px;
   font-family: var(--font-heading);
   font-size: var(--text-16);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   color: var(--gold-text);
 }
 
@@ -177,7 +175,7 @@ main .info-panel .service-times li {
   grid-area: name;
   font-family: var(--font-heading);
   font-size: var(--text-22);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-title);
   color: var(--navy);
   text-decoration: underline 1px transparent;
@@ -225,8 +223,6 @@ main .info-panel .service-times li {
 .verse figcaption {
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--gold);
 }
 
@@ -284,15 +280,6 @@ main .info-panel .service-times li {
   margin-bottom: var(--space-32);
 }
 
-.home-visit-main {
-  min-width: 0;
-}
-
-/* The sign-up's heading sits at the same level as "Visit Us", one size smaller. */
-.home-newsletter .newsletter-heading {
-  font-size: var(--text-h3);
-}
-
 .home-visit .contact-details {
   max-width: none;
   margin: 0;
@@ -333,10 +320,14 @@ main .info-panel .service-times li {
 }
 
 @media (min-width: 1024px) {
-  /* Visit on one side, the newsletter sign-up on the other. */
+  /* Heading and button on one side, the contact details on the other. */
   .home-visit {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--space-64);
+  }
+
+  .home-visit .section-head {
+    margin-bottom: 0;
   }
 }
 

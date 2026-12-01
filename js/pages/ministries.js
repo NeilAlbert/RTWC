@@ -30,7 +30,7 @@
       photo.loading = 'lazy';
       item.append(photo);
     } else {
-      const slot = make('span', 'photo-slot ministry-leader-photo', 'No photo');
+      const slot = make('span', 'photo-slot ministry-leader-photo');
       slot.setAttribute('aria-hidden', 'true');
       item.append(slot);
     }

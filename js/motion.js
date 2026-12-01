@@ -1,8 +1,7 @@
-/* Restrained page motion: Lenis smooth scrolling, a word-by-word fade on the page
-   title and a short fade-up on section headings as they come into view.
-   Libraries are in assets/vendor (GSAP 3.13.0 with ScrollTrigger and SplitText,
-   Lenis 1.3.4). The title and heading effects are plain-JS versions of the
-   React Bits "SplitText" and "FadeContent" components.
+/* Restrained page motion: Lenis smooth scrolling and one entrance, a word-by-word
+   fade on the page title. Nothing moves on scroll.
+   Libraries are in assets/vendor (GSAP 3.13.0 with SplitText, Lenis 1.3.4).
+   The title effect is a plain-JS version of the React Bits "SplitText" component.
 
    Nothing runs when the visitor asks for reduced motion or a library failed to
    load, and content is never hidden without JavaScript. */
@@ -10,17 +9,17 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reducedMotion.matches) return;
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.Lenis) return;
+  if (!window.gsap || !window.SplitText || !window.Lenis) return;
 
-  const { gsap, ScrollTrigger, SplitText, Lenis } = window;
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  const { gsap, SplitText, Lenis } = window;
+  gsap.registerPlugin(SplitText);
 
   const root = document.documentElement;
-  const EASE = 'power2.out';
+  // power4.out matches cubic-bezier(0.22, 1, 0.36, 1), the curve in --transition.
+  const EASE = 'power4.out';
 
-  // Smooth scrolling. Lenis runs on GSAP's clock so ScrollTrigger stays in step.
+  // Smooth scrolling, run on GSAP's clock.
   const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(time => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
@@ -72,7 +71,7 @@
       gsap.to(split.words, {
         opacity: 1,
         y: 0,
-        duration: 0.6,
+        duration: 0.5,
         ease: EASE,
         stagger: 0.05,
         onComplete: () => split.revert()
@@ -80,26 +79,11 @@
     });
   }
 
-  // Section headings fade up once as they scroll into view.
-  gsap.utils.toArray('main section h2').forEach(heading => {
-    gsap.from(heading, {
-      opacity: 0,
-      y: 16,
-      duration: 0.5,
-      ease: EASE,
-      scrollTrigger: { trigger: heading, start: 'top 90%', once: true }
-    });
-  });
-
-  // Lists filled in later from the API change the page height.
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-
   // If the visitor turns on reduced motion while the page is open, stop everything.
   reducedMotion.addEventListener('change', event => {
     if (!event.matches) return;
     lenis.destroy();
-    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     gsap.globalTimeline.clear();
-    gsap.set('main h1, main h1 *, main section h2', { clearProps: 'opacity,transform' });
+    gsap.set('main h1, main h1 *', { clearProps: 'opacity,transform' });
   });
 })();

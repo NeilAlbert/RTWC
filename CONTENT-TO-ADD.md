@@ -1,0 +1,85 @@
+# Content to add
+
+Everything the website still needs from the church. Nothing here has been made up. Until each item is filled in, the site shows a dashed `[ADD: ...]` note or an empty grey photo space in its place.
+
+Last checked: 1 December 2026.
+
+## 1. Admin > Settings
+
+Type these in once and every page picks them up.
+
+### Contact details
+
+- [ ] **Address.** Shown on 11 pages: the footer, the Contact page and the home Visit band. Each line you type shows on its own line.
+- [ ] **Phone number.** Same places as the address.
+- [ ] **Contact email.** Same places as the address.
+- [ ] **Helpline number.** Shown on the Contact page. If there is none, leave it empty and tell me, and I'll remove the line.
+- [ ] **Service times.** Check that they match: Sunday worship 8:00 am to 11:30 am, Wednesday Bible study 6:30 pm to 8:30 pm, Friday prayer meeting 6:30 pm to 9:00 pm.
+
+### Home page
+
+- [ ] **Welcome message.** The first paragraph of the home page. A draft is already there. Change it if the wording isn't right.
+- [ ] **Mission statement.** Shown on the home page and the About page. Use the official Church of Pentecost wording.
+- [ ] **Vision statement.** Same places as the mission statement, also in the official wording.
+- [ ] **Featured verse: text and reference.** The verse band on the home page only appears once both are filled in.
+
+### Watch live
+
+- [ ] **YouTube channel link**
+- [ ] **YouTube live video ID**, when you stream
+- [ ] **Facebook page or live link**. The Facebook page used now is facebook.com/cop.rtwc.
+- [ ] **Next broadcast:** name, date and time
+- [ ] **Link to a recent service**
+
+### Announcement bar (optional)
+
+- [ ] Announcement text and link, plus the "Show on the website" tick box.
+
+## 2. Admin sections
+
+- [ ] **Leadership.** Add each person with their role so they appear on the About page:
+  - Resident Pastor: name, two or three sentences about them, and a photo. The photo shows up in place of the grey space.
+  - Pastor's wife (optional)
+  - Presiding Elder
+  - Church Secretary
+  - Elders
+  - Deacons and deaconesses
+- [ ] **Ministries.** For each ministry, add the **meeting day and time**. Ministries without one show `[ADD: day and time]`. Add the leaders and photos as well.
+- [ ] **Sermons.** Add at least one sermon. Until then the home page and the Sermons page say no sermons have been posted.
+- [ ] **Events.** Add upcoming events. The home page shows the next three.
+- [ ] **Media / Gallery.** Upload photos for the Gallery page.
+
+## 3. Photos to supply
+
+Send these to me, or put them in `assets/images/` with these names. The sizes are the smallest that will look sharp.
+
+| Photo | Where it appears | File name | Size (px) |
+|---|---|---|---|
+| The church building | About page, Our History | `assets/images/church-building.jpg` | 1600 × 1067 |
+| The congregation at worship (upright) | Home page, Mission and Vision | `assets/images/congregation.jpg` | 1200 × 1500 |
+| A sermon thumbnail (default) | Home page, Sermons band | `assets/images/sermon-default.jpg` | 1600 × 900 |
+| Resident Pastor | About page | Upload in Admin > Leadership | 800 × 1000 |
+| Social sharing image | Shown when someone shares a link to the site | `assets/images/share.jpg` | 1200 × 630 |
+
+Use only real photos of Royal Temple Worship Centre, and only with permission from the people in them.
+
+## 4. Text I need from you
+
+These can't be set in the admin. They're written into the page files, so send me the words and I'll add them.
+
+- [ ] **District and Area.** The home page says "We are in the [ADD: district] District, [ADD: area] Area."
+- [ ] **Short history of the assembly.** About page: the year it started, how it began, and its district and area.
+- [ ] **Statement of Faith / Tenets.** About page. This must be copied from an official Church of Pentecost source, not from memory. Tell me where to take it from.
+
+## 5. Things to confirm
+
+- [ ] **Home page photo** (`assets/images/hero.jpg`). Does it show members of Royal Temple Worship Centre? If not, send a replacement, at least 2048 × 1365 px, landscape.
+- [ ] **Web address (domain).** Once the live address is known, I'll add it to every page so links shared on WhatsApp or Facebook show the title, description and sharing image.
+- [ ] **Time zone note.** The service times say "All times are GMT". Is that right?
+
+## 6. Before the new pages go live (technical)
+
+These are for whoever looks after the server. They aren't content, but the ministries list and the featured verse won't work without them.
+
+- [ ] Run database migrations `005_featured_verse.sql` and `007_ministries.sql` on the live database.
+- [ ] Run `server/scripts/importMinistries.js` once (try `--dry-run` first) to bring in the nine ministries.
