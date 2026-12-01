@@ -41,9 +41,8 @@
   }
 
   async function fetchData(url) {
-    const response = await fetch(url, { cache: 'no-store' });
-    const payload = await response.json();
-    if (!response.ok || !payload.success) throw new Error(payload.message || `Request failed (${response.status}).`);
+    const payload = await window.rtwcData.get(url);
+    if (!payload.success) throw new Error(payload.message || 'The request failed.');
     if (payload.data?.error) throw new Error(payload.data.error);
     return payload.data;
   }

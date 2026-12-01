@@ -15,7 +15,7 @@ import { localDateTime } from '../components/backupTools.js';
 
 function describeNext(data) {
   if (!data.enabled) return 'Switched off.';
-  if (!data.passphraseSet) return 'Cannot run until BACKUP_PASSPHRASE is set on the server.';
+  if (!data.passphraseSet) return 'Cannot run until BACKUP_PASSPHRASE is set in Supabase.';
   if (!data.next) return 'Switched off.';
   if (data.next.running) return 'Running now.';
   if (data.next.soon) return 'Within the next hour.';
@@ -45,7 +45,7 @@ export function createAutomaticPanel({ onSaved } = {}) {
       name: 'enabled',
       label: 'Make a backup automatically every month',
       type: 'checkbox',
-      help: 'On the 1st of each month from 02:00 UTC, or as soon as the server is running after that. It is locked with the passphrase set on the server (BACKUP_PASSPHRASE), not one typed here.',
+      help: 'On the 1st of each month from 02:00 UTC, checked every hour after that until it is made. It is locked with the passphrase set in Supabase (BACKUP_PASSPHRASE), not one typed here.',
     });
     const keepField = createField({
       name: 'keep',
@@ -73,7 +73,7 @@ export function createAutomaticPanel({ onSaved } = {}) {
     const form = el('form', { class: 'form backup-form', novalidate: true },
       data.passphraseSet ? null : el('p', {
         class: 'banner banner-info',
-        text: 'Automatic backups cannot be switched on because BACKUP_PASSPHRASE is not set on the server. Whoever looks after the server needs to add it to server/.env and restart the server. See BACKUPS.md.',
+        text: 'Automatic backups cannot be switched on because BACKUP_PASSPHRASE is not set in Supabase. Whoever looks after Supabase needs to add it under Edge Functions > Secrets. See supabase/README.md.',
       }),
       banner,
       enabledField.element,

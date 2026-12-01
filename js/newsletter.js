@@ -108,11 +108,7 @@
       button.disabled = true;
       button.textContent = 'Subscribing...';
       try {
-        const response = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ email, website: form.elements.website.value }),
-        });
+        const response = await window.rtwcData.send(ENDPOINT, { email, website: form.elements.website.value });
         const payload = await response.json().catch(() => null);
 
         if (response.ok && payload && payload.success) {

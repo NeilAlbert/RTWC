@@ -1,22 +1,25 @@
 /**
- * admin/js/adminAuth.js: the session and the page guard.
+ * admin/js/adminAuth.js: the Supabase client, the session and the page guard.
  *
- * Loaded in the <head> of every admin page, before anything is drawn.
- * - The token lives in sessionStorage, so closing the tab signs the admin out.
- * - Every page except the login page is guarded: without a live token the
- *   browser is sent to the login page. The login page (marked with
+ * Loaded in the <head> of every admin page, after /js/supabase-config.js and the
+ * Supabase library, before anything is drawn.
+ * - The Supabase session lives in sessionStorage, so closing the tab signs the
+ *   admin out. The library refreshes the hour-long access token by itself.
+ * - Every page except the login page is guarded: without a session the browser
+ *   is sent to the login page. The login page (marked with
  *   data-admin-page="login" on <html>) never runs that check, so there is no
- *   redirect loop. With a live token it goes straight to the dashboard.
+ *   redirect loop. With a session it goes straight to the dashboard.
  * - After 30 minutes without a click, key press or scroll the admin is signed out.
  * - The reason for a sign-out is kept for the login page to show once.
  *
- * The token's expiry is only read here, never trusted: the server checks every
- * request. Requests to the server are made in adminApi.js, not here.
+ * Nothing here is trusted for access: Supabase checks every request against the
+ * row level security rules, which only let users listed in public.admins in.
+ * Requests are made in adminApi.js, not here.
  */
 (function () {
   'use strict';
 
-  var TOKEN_KEY = 'rtwc_admin_token';
+  var SESSION_KEY = 'rtwc_admin_session';
   var ACTIVE_KEY = 'rtwc_admin_last_active';
   var NOTICE_KEY = 'rtwc_admin_notice';
   var LOGIN_URL = '/admin/login.html';
@@ -26,6 +29,7 @@
 
   var isLoginPage = document.documentElement.getAttribute('data-admin-page') === 'login';
   var lastWrite = 0;
+  var signingOut = false; // set while the admin logs out on purpose
 
   /* sessionStorage throws when the browser blocks it. The admin then stays signed out. */
   function read(key) {
@@ -46,24 +50,40 @@
     }
   }
 
-  function getToken() {
-    return read(TOKEN_KEY);
-  }
+  /* The library reads and writes the session through this, so it stays in this tab only. */
+  var tabStorage = {
+    getItem: read,
+    setItem: function (key, value) { write(key, value); },
+    removeItem: function (key) { write(key, null); },
+  };
 
-  /** When the token says it expires, in milliseconds, or 0 if it cannot be read. */
-  function tokenExpiry(token) {
+  var config = window.RTWC_SUPABASE;
+  var client = window.supabase && config
+    ? window.supabase.createClient(config.url, config.anonKey, {
+      auth: {
+        storage: tabStorage,
+        storageKey: SESSION_KEY,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
+    })
+    : null;
+
+  /** The stored session, or null. Read straight from storage so the guard runs before the library loads it. */
+  function storedSession() {
     try {
-      var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      var payload = JSON.parse(window.atob(part));
-      return typeof payload.exp === 'number' ? payload.exp * 1000 : 0;
+      var session = JSON.parse(read(SESSION_KEY));
+      return session && session.access_token && session.refresh_token ? session : null;
     } catch (err) {
-      return 0;
+      return null;
     }
   }
 
-  function hasLiveToken() {
-    var token = getToken();
-    return Boolean(token) && tokenExpiry(token) > Date.now();
+  /** The current access token, for code that only needs to know someone is signed in. */
+  function getToken() {
+    var session = storedSession();
+    return session ? session.access_token : null;
   }
 
   function isIdle() {
@@ -78,20 +98,19 @@
     write(ACTIVE_KEY, String(now));
   }
 
-  /** Stores a token from a sign-in or a password change. False when the browser refuses. */
-  function startSession(token) {
+  /** Called after a sign-in or a password change. False when the browser did not keep the session. */
+  function startSession() {
     lastWrite = 0;
-    var stored = write(TOKEN_KEY, token);
     markActive();
-    return stored;
+    return Boolean(storedSession());
   }
 
   /**
-   * Forgets the token and opens the login page.
+   * Forgets the session and opens the login page.
    * reason: 'expired', 'idle' or 'logged-out'. The login page shows the matching message.
    */
   function endSession(reason) {
-    write(TOKEN_KEY, null);
+    write(SESSION_KEY, null);
     write(ACTIVE_KEY, null);
     if (reason) write(NOTICE_KEY, reason);
     if (!isLoginPage) window.location.replace(LOGIN_URL);
@@ -105,32 +124,42 @@
   }
 
   function checkSession() {
-    if (!getToken()) return;
-    if (!hasLiveToken()) endSession('expired');
-    else if (isIdle()) endSession('idle');
+    if (!storedSession()) return;
+    if (isIdle()) endSession('idle');
   }
 
   window.AdminAuth = {
+    client: client,
     getToken: getToken,
     startSession: startSession,
     endSession: endSession,
     takeNotice: takeNotice,
+    /** Called just before a deliberate log out, so it is not reported as an expired session. */
+    markSigningOut: function () { signingOut = true; },
     homeUrl: HOME_URL,
   };
 
+  if (client) {
+    // The library signs out when the refresh token is refused, for example after
+    // the password was changed in another browser.
+    client.auth.onAuthStateChange(function (event) {
+      if (event === 'SIGNED_OUT' && !isLoginPage && !signingOut) endSession('expired');
+    });
+  }
+
   if (isLoginPage) {
-    // Never redirects to itself. A stale token is dropped. A live one goes to the dashboard.
+    // Never redirects to itself. A stale session is dropped. A live one goes to the dashboard.
     checkSession();
-    if (hasLiveToken()) window.location.replace(HOME_URL);
+    if (storedSession()) window.location.replace(HOME_URL);
     return;
   }
 
-  if (!getToken()) {
+  if (!storedSession()) {
     endSession(null);
     return;
   }
   checkSession();
-  if (!getToken()) return;
+  if (!storedSession()) return;
 
   markActive();
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (name) {

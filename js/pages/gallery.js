@@ -1,4 +1,5 @@
-/* Photo gallery: photos come from the church Facebook page through /api/facebook/photos.
+/* Photo gallery: photos come from the church Facebook page through /api/facebook/photos,
+   answered by the "feeds" Supabase Edge Function (see js/data.js).
    The Facebook access token stays on the server. */
 
 (() => {
@@ -29,9 +30,7 @@
     moreButton.disabled = true;
     try {
       const url = nextCursor ? `/api/facebook/photos?after=${encodeURIComponent(nextCursor)}` : '/api/facebook/photos';
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error(`Gallery API returned HTTP ${response.status}.`);
-      const payload = await response.json();
+      const payload = await window.rtwcData.get(url);
       if (!payload.success || payload.data.error) throw new Error(payload.data?.error || 'Gallery API returned an invalid response.');
 
       const photos = payload.data.photos.filter(photo => photo.imageUrl);

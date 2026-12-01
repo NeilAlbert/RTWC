@@ -7,13 +7,11 @@ node_modules/
 !.env.compose.example
 !.env.test.example
 
-# Server runtime artifacts
-server/logs/
-backups/
-# Encrypted backups from Admin > Backups, wherever BACKUP_DIR points.
+# Encrypted backups downloaded from Admin > Backups. Keep them off the repository.
+/backups/
 *.rtwcbackup
 *.rtwcbackup.partial
-# Photos uploaded in the admin. In production they live on the server disk (UPLOAD_DIR).
+# Photos uploaded in the admin live in Supabase Storage (the media bucket).
 assets/uploads/*
 !assets/uploads/.gitkeep
 *.log
@@ -23,3 +21,6 @@ assets/uploads/*
 
 # The previous admin, kept until the new one is confirmed. Not served.
 admin-old/
+
+# Netlify build output (tools/build-site.mjs)
+dist/

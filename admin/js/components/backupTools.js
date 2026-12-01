@@ -30,12 +30,12 @@ export const KINDS = {
 
 /**
  * Downloads a saved backup. A plain link cannot carry the sign-in token, so a
- * single-use ticket is asked for first and the browser then opens the download
- * address with it. The file comes as an attachment, so the page stays open.
- * Resolves to the result of the ticket request.
+ * signed Supabase Storage link, valid for 60 seconds, is asked for first and the
+ * browser then opens it. The file comes as an attachment, so the page stays open.
+ * Resolves to the result of the request.
  */
 export async function startDownload(id) {
   const result = await api.post(`/admin/backups/${id}/download-ticket`);
-  if (result.ok) window.location.assign(`/api/admin/backups/download/${encodeURIComponent(result.data.ticket)}`);
+  if (result.ok && /^https:\/\//.test(result.data.url)) window.location.assign(result.data.url);
   return result;
 }

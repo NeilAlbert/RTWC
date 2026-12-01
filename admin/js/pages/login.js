@@ -44,6 +44,7 @@ function failureMessage(result) {
   if (result.status === 0) return 'Cannot reach the server. Please try again.';
   if (result.status === 401) return 'Invalid email or password';
   if (result.status === 429) return 'Too many attempts. Please try again in a few minutes.';
+  if (result.status === 403) return 'This account is not an admin of this website.';
   return 'The server has a problem and could not log you in. Please try again later.';
 }
 

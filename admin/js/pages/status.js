@@ -1,5 +1,5 @@
 /**
- * admin/js/pages/status.js: the Redis and Backups rows of the site status page.
+ * admin/js/pages/status.js: the Database and Backups rows of the site status page.
  * The rest of this page is built in Phase 4 of the admin rebuild.
  */
 import '../shell.js';

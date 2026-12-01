@@ -88,12 +88,10 @@
   }
 
   try {
-    const response = await fetch('/api/events?upcoming=true', { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(`Events API returned HTTP ${response.status}.`);
-    const payload = await response.json();
-    if (!payload.success || !Array.isArray(payload.data)) throw new Error('Events API returned an invalid response.');
+    const data = await window.rtwc.getJSON('/api/events?upcoming=true');
+    if (!Array.isArray(data)) throw new Error('/api/events returned an invalid response.');
 
-    const events = payload.data.slice(0, 3);
+    const events = data.slice(0, 3);
     if (events.length === 0) {
       status.textContent = 'No upcoming events right now. Please check back soon.';
       return;

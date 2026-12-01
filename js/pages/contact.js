@@ -1,5 +1,6 @@
 /* Contact page: the message form and the prayer request form.
-   Both send to the API, which stores the submission and emails the church office.
+   Both go to the "forms" Supabase Edge Function (through js/data.js), which stores
+   the submission and emails the church office.
    A field is checked when the visitor leaves it and again when the form is sent. */
 
 (() => {
@@ -40,11 +41,7 @@
       submitButton.disabled = true;
       let failure = 'Sorry, this could not be sent. Please try again, or phone the church office.';
       try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(buildBody())
-        });
+        const response = await window.rtwcData.send(endpoint, buildBody());
         if (response.status === 429) {
           failure = 'You have sent several messages in a short time. Please try again later.';
         }

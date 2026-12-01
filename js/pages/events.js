@@ -143,16 +143,11 @@
 
   categorySelect.addEventListener('change', showEvents);
 
-  // Calendar apps can only subscribe to a feed on a real web address.
-  if (['http:', 'https:'].includes(window.location.protocol)) {
-    const feedUrl = new URL('/api/events/calendar.ics', window.location.origin).href;
-    feedInput.value = feedUrl;
-    subscribeLink.href = feedUrl.replace(/^https?:/, 'webcal:');
-  } else {
-    subscribeLink.setAttribute('aria-disabled', 'true');
-    copyButton.disabled = true;
-    calendarStatus.textContent = 'The calendar link works on the published website only.';
-  }
+  // The feed is served by Supabase (the "feeds" Edge Function), so the link works
+  // wherever this page is opened.
+  const feedUrl = window.rtwcData.calendarUrl;
+  feedInput.value = feedUrl;
+  subscribeLink.href = feedUrl.replace(/^https?:/, 'webcal:');
 
   copyButton.addEventListener('click', async () => {
     try {
@@ -167,11 +162,9 @@
 
   (async () => {
     try {
-      const response = await fetch('/api/events', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`Events API returned HTTP ${response.status}.`);
-      const payload = await response.json();
-      if (!payload.success || !Array.isArray(payload.data)) throw new Error('Events API returned an invalid response.');
-      events = payload.data;
+      const data = await window.rtwc.getJSON('/api/events');
+      if (!Array.isArray(data)) throw new Error('/api/events returned an invalid response.');
+      events = data;
       showEvents();
     } catch (error) {
       console.error('Could not load events.', error);

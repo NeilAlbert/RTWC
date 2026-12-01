@@ -77,9 +77,6 @@ These can't be set in the admin. They're written into the page files, so send me
 - [ ] **Web address (domain).** Once the live address is known, I'll add it to every page so links shared on WhatsApp or Facebook show the title, description and sharing image.
 - [ ] **Time zone note.** The service times say "All times are GMT". Is that right?
 
-## 6. Before the new pages go live (technical)
+## 6. Before the site goes live (technical)
 
-These are for whoever looks after the server. They aren't content, but the ministries list and the featured verse won't work without them.
-
-- [ ] Run database migrations `005_featured_verse.sql` and `007_ministries.sql` on the live database.
-- [ ] Run `server/scripts/importMinistries.js` once (try `--dry-run` first) to bring in the nine ministries.
+The database is ready: the website now runs on Supabase, and the nine ministries from the old site are already in it (each still needs its meeting time, see section 2). What is left is setting up Supabase and Netlify: the checklist is under "Everything to add in Supabase" in `supabase/README.md`.

@@ -219,7 +219,7 @@ function contents(row) {
 
 function statusCell(row) {
   if (row.status === 'success' && !row.fileAvailable) {
-    return el('span', {}, tag('File missing', 'warning'), el('span', { class: 'cell-sub', text: 'The file is no longer on the server.' }));
+    return el('span', {}, tag('File missing', 'warning'), el('span', { class: 'cell-sub', text: 'The file is no longer in storage.' }));
   }
   const status = STATUSES[row.status] || STATUSES.failed;
   return el('span', {},
@@ -235,7 +235,7 @@ async function download(row) {
     load();
     return;
   }
-  toast('Download started. Keep the file somewhere safe that is not the server.');
+  toast('Download started. Keep the file somewhere safe, such as a computer or an external drive.');
   window.setTimeout(load, 2000);
 }
 
@@ -244,7 +244,7 @@ async function remove(row) {
   const confirmed = await confirmDialog({
     title: 'Delete this backup?',
     message: row.status === 'success'
-      ? `The backup made on ${when} will be removed from the server. A copy you have downloaded to your device is not affected.`
+      ? `The backup made on ${when} will be removed from the website's storage. A copy you have downloaded to your device is not affected.`
       : `The record of this unfinished backup from ${when} will be removed from the list. There is no backup file for it.`,
     confirmLabel: 'Delete backup',
   });

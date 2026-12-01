@@ -38,9 +38,8 @@
       .replace(/\s*[-–—]\s*/g, ' to ');
   }
 
-  // The pages keep their built-in text when the API is not running.
-  const settings = fetch('/api/settings', { headers: { Accept: 'application/json' } })
-    .then(response => (response.ok ? response.json() : null))
+  // The pages keep their built-in text when the settings cannot be read.
+  const settings = window.rtwcData.get('/api/settings')
     .then(payload => (payload && payload.success ? payload.data : null))
     .catch(() => null);
 
@@ -190,11 +189,10 @@
     header.before(bar);
   });
 
-  // GET a public API path and return its data, or throw with a short reason.
+  // GET a public path (answered from Supabase by js/data.js) and return its data,
+  // or throw with a short reason.
   async function getJSON(path) {
-    const response = await fetch(path, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}.`);
-    const payload = await response.json();
+    const payload = await window.rtwcData.get(path);
     if (!payload || !payload.success) throw new Error(`${path} returned an invalid response.`);
     return payload.data;
   }
