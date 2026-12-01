@@ -9,6 +9,8 @@ node_modules/
 
 # Encrypted backups downloaded from Admin > Backups. Keep them off the repository.
 /backups/
+# Database dumps and backups left on this computer by the old Node server.
+server/backups/
 *.rtwcbackup
 *.rtwcbackup.partial
 # Photos uploaded in the admin live in Supabase Storage (the media bucket).
