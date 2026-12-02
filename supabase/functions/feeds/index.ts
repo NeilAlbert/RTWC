@@ -9,6 +9,7 @@
 //   GET /functions/v1/feeds/youtube/live-status?videoId=
 //   GET /functions/v1/feeds/youtube/latest-live?videoId=
 //   GET /functions/v1/feeds/events/calendar.ics
+//   GET /functions/v1/feeds/events/<id>.ics     one event, as a file to download
 //
 // Deployed with verify_jwt off: calendar apps cannot send a key, and everything
 // here is public. Answers from Facebook and YouTube are cached in feed_cache, so
@@ -272,28 +273,115 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const icsDate = (d: Date) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 const icsDateTime = (d: Date) => `${icsDate(d)}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
 
+// Reads the start and end of an event from the free text typed in the admin.
+// Understands "6:30 pm to 9:00 pm", "6:30 - 9:00 pm" (am/pm written once), "18:30 - 20:00",
+// "6.30pm", "5pm", "noon" and "a.m."/"p.m.". A bare number such as "2nd" is not a time.
+// Returns { start, end } in minutes after midnight (end may be null), or null for no time.
+// The same reader is in js/pages/events.js for the Events page.
+function readTimes(value: unknown): { start: number; end: number | null } | null {
+  const text = String(value || '').toLowerCase()
+    .replace(/\bnoon\b/g, '12:00 pm')
+    .replace(/\bmidnight\b/g, '12:00 am')
+    .replace(/(\d)\.(\d{2})/g, '$1:$2')
+    .replace(/\b([ap])\.?\s?m\b\.?/g, '$1m');
+  const tokens: { hour: number; minute: number; meridiem: string }[] = [];
+  for (const match of text.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/g)) {
+    const hour = Number(match[1]);
+    const minute = match[2] === undefined ? 0 : Number(match[2]);
+    const meridiem = match[3] || '';
+    if (match[2] === undefined && !meridiem) continue;
+    if (minute > 59 || hour > 23 || (meridiem && (hour < 1 || hour > 12))) continue;
+    tokens.push({ hour, minute, meridiem });
+    if (tokens.length === 2) break;
+  }
+  if (tokens.length === 0) return null;
+  const minutes = (hour: number, minute: number, meridiem: string) => (meridiem ? (hour % 12) + (meridiem === 'pm' ? 12 : 0) : hour) * 60 + minute;
+  const [first, second] = tokens;
+  if (!second) return { start: minutes(first.hour, first.minute, first.meridiem), end: null };
+  const end = minutes(second.hour, second.minute, second.meridiem);
+  let start;
+  if (first.meridiem || !second.meridiem || first.hour > 12) {
+    start = minutes(first.hour, first.minute, first.meridiem);
+  } else {
+    // "6:30 - 9:00 pm": the start takes the end's am/pm, unless that puts it after the end ("11:00 - 1:00 pm").
+    start = minutes(first.hour, first.minute, second.meridiem);
+    if (start > end) start = minutes(first.hour, first.minute, second.meridiem === 'pm' ? 'am' : 'pm');
+  }
+  return { start, end };
+}
+
+// Start and end of an event. Ghana keeps GMT all year, so church times are UTC.
 // deno-lint-ignore no-explicit-any
 function eventTimes(event: any) {
   const [year, month, day] = String(event.event_date).split('-').map(Number);
   const start = new Date(Date.UTC(year, month - 1, day));
-  const matches = [...String(event.event_time || '').matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/gi)];
-  if (matches.length === 0) {
+  const times = readTimes(event.event_time);
+  if (!times) {
     const end = new Date(start);
     end.setUTCDate(end.getUTCDate() + 1);
     return { start, end, allDay: true };
   }
-  const minutes = (m: RegExpMatchArray) => ((Number(m[1]) % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(m[2] || 0);
-  const startMinutes = minutes(matches[0]);
-  start.setUTCHours(Math.floor(startMinutes / 60), startMinutes % 60);
   const end = new Date(start);
-  if (matches.length > 1) {
-    const endMinutes = minutes(matches[1]);
-    end.setUTCHours(Math.floor(endMinutes / 60), endMinutes % 60);
-    if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
+  start.setUTCMinutes(times.start);
+  if (times.end === null) {
+    end.setTime(start.getTime() + 60 * 60 * 1000);
   } else {
-    end.setUTCHours(end.getUTCHours() + 1);
+    end.setUTCMinutes(times.end);
+    if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
   }
   return { start, end, allDay: false };
+}
+
+/** The lines of one VEVENT. */
+// deno-lint-ignore no-explicit-any
+function eventLines(event: any, stamp: string): string[] {
+  const { start, end, allDay } = eventTimes(event);
+  const category = CATEGORY_LABELS[event.category] || event.category;
+  return [
+    'BEGIN:VEVENT',
+    `UID:rtwc-event-${event.id}@royaltemple.org`,
+    `DTSTAMP:${stamp}`,
+    ...(allDay
+      ? [`DTSTART;VALUE=DATE:${icsDate(start)}`, `DTEND;VALUE=DATE:${icsDate(end)}`]
+      : [`DTSTART:${icsDateTime(start)}`, `DTEND:${icsDateTime(end)}`]),
+    `SUMMARY:${escapeICS(event.title)}`,
+    ...(event.description ? [`DESCRIPTION:${escapeICS(event.description)}`] : []),
+    ...(event.location ? [`LOCATION:${escapeICS(event.location)}`] : []),
+    ...(category ? [`CATEGORIES:${escapeICS(category)}`] : []),
+    'END:VEVENT',
+  ];
+}
+
+const CALENDAR_HEAD = [
+  'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RTWC//Royal Temple Worship Centre Events//EN',
+  'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Royal Temple Worship Centre Events',
+];
+
+function calendarResponse(lines: string[], disposition: string): Response {
+  return new Response(`${lines.map(fold).join('\r\n')}\r\n`, {
+    headers: {
+      ...CORS,
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': disposition,
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
+/** One event as a calendar file to download, for Apple Calendar and Outlook. */
+async function eventFile(id: number): Promise<Response> {
+  const { data: event, error } = await db.from('events')
+    .select('id, title, description, event_date, event_time, location, category')
+    .eq('id', id).maybeSingle();
+  if (error || !event) {
+    return new Response('That event is no longer listed.', { status: 404, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+  const slug = String(event.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+  return calendarResponse(
+    [...CALENDAR_HEAD, ...eventLines(event, icsDateTime(new Date())), 'END:VCALENDAR'],
+    `attachment; filename="${slug}.ics"`,
+  );
 }
 
 async function calendarFeed(): Promise<Response> {
@@ -306,37 +394,10 @@ async function calendarFeed(): Promise<Response> {
     return new Response('The calendar is temporarily unavailable.', { status: 503, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
   }
   const stamp = icsDateTime(new Date());
-  const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RTWC//Royal Temple Worship Centre Events//EN',
-    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Royal Temple Worship Centre Events',
-  ];
-  for (const event of events || []) {
-    const { start, end, allDay } = eventTimes(event);
-    const category = CATEGORY_LABELS[event.category] || event.category;
-    lines.push(
-      'BEGIN:VEVENT',
-      `UID:rtwc-event-${event.id}@royaltemple.org`,
-      `DTSTAMP:${stamp}`,
-      ...(allDay
-        ? [`DTSTART;VALUE=DATE:${icsDate(start)}`, `DTEND;VALUE=DATE:${icsDate(end)}`]
-        : [`DTSTART:${icsDateTime(start)}`, `DTEND:${icsDateTime(end)}`]),
-      `SUMMARY:${escapeICS(event.title)}`,
-      ...(event.description ? [`DESCRIPTION:${escapeICS(event.description)}`] : []),
-      ...(event.location ? [`LOCATION:${escapeICS(event.location)}`] : []),
-      ...(category ? [`CATEGORIES:${escapeICS(category)}`] : []),
-      'END:VEVENT',
-    );
-  }
+  const lines = [...CALENDAR_HEAD];
+  for (const event of events || []) lines.push(...eventLines(event, stamp));
   lines.push('END:VCALENDAR');
-  return new Response(`${lines.map(fold).join('\r\n')}\r\n`, {
-    headers: {
-      ...CORS,
-      'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="royal-temple-events.ics"',
-      'Cache-Control': 'no-store, no-cache, must-revalidate',
-      'X-Content-Type-Options': 'nosniff',
-    },
-  });
+  return calendarResponse(lines, 'inline; filename="royal-temple-events.ics"');
 }
 
 // ---------------------------------------------------------------------------
@@ -350,6 +411,9 @@ Deno.serve(async (request) => {
   // The path after /feeds, for example /facebook/photos.
   const route = url.pathname.replace(/^.*?\/feeds(?=\/|$)/, '') || '/';
   tidyCache();
+
+  const eventMatch = route.match(/^\/events\/(\d{1,10})\.ics$/);
+  if (eventMatch) return eventFile(Number(eventMatch[1]));
 
   switch (route) {
     case '/facebook/live-status': return facebookLiveStatus();

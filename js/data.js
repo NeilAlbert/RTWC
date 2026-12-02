@@ -195,6 +195,8 @@
 
   /** The events calendar feed that calendar apps subscribe to. */
   const calendarUrl = `${FEEDS}/events/calendar.ics`;
+  /** One event as a calendar file, for Apple Calendar and Outlook. */
+  const eventCalendarUrl = id => `${FEEDS}/events/${encodeURIComponent(id)}.ics`;
 
   // ---------------------------------------------------------------------------
   // Forms
@@ -219,5 +221,5 @@
     });
   }
 
-  window.rtwcData = { get, send, calendarUrl };
+  window.rtwcData = { get, send, calendarUrl, eventCalendarUrl };
 })();

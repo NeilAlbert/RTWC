@@ -1831,3 +1831,11 @@ textarea[aria-invalid="true"] {
 .legal h2 {
   margin-top: var(--space-32);
 }
+
+/* Events page: "Add to Google Calendar" and "Apple or Outlook (.ics)" side by side. */
+.event-calendar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+}

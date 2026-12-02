@@ -30,31 +30,61 @@
           .sort((a, b) => parseDate(b.event_date) - parseDate(a.event_date));
   }
 
-  // Start and end for a calendar entry, read from free text such as "6:30 PM - 9:00 PM".
-  // An event with no readable time becomes an all-day entry.
+  // Reads the start and end of an event from the free text typed in the admin.
+  // Understands "6:30 pm to 9:00 pm", "6:30 - 9:00 pm" (am/pm written once), "18:30 - 20:00",
+  // "6.30pm", "5pm", "noon" and "a.m."/"p.m.". A bare number such as "2nd" is not a time.
+  // Returns { start, end } in minutes after midnight (end may be null), or null for no time.
+  // The same reader is in supabase/functions/feeds/index.ts for the calendar feed.
+  function readTimes(value) {
+    const text = String(value || '').toLowerCase()
+      .replace(/\bnoon\b/g, '12:00 pm')
+      .replace(/\bmidnight\b/g, '12:00 am')
+      .replace(/(\d)\.(\d{2})/g, '$1:$2')
+      .replace(/\b([ap])\.?\s?m\b\.?/g, '$1m');
+    const tokens = [];
+    for (const match of text.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/g)) {
+      const hour = Number(match[1]);
+      const minute = match[2] === undefined ? 0 : Number(match[2]);
+      const meridiem = match[3] || '';
+      if (match[2] === undefined && !meridiem) continue;
+      if (minute > 59 || hour > 23 || (meridiem && (hour < 1 || hour > 12))) continue;
+      tokens.push({ hour, minute, meridiem });
+      if (tokens.length === 2) break;
+    }
+    if (tokens.length === 0) return null;
+    const minutes = (hour, minute, meridiem) => (meridiem ? (hour % 12) + (meridiem === 'pm' ? 12 : 0) : hour) * 60 + minute;
+    const [first, second] = tokens;
+    if (!second) return { start: minutes(first.hour, first.minute, first.meridiem), end: null };
+    const end = minutes(second.hour, second.minute, second.meridiem);
+    let start;
+    if (first.meridiem || !second.meridiem || first.hour > 12) {
+      start = minutes(first.hour, first.minute, first.meridiem);
+    } else {
+      // "6:30 - 9:00 pm": the start takes the end's am/pm, unless that puts it after the end ("11:00 - 1:00 pm").
+      start = minutes(first.hour, first.minute, second.meridiem);
+      if (start > end) start = minutes(first.hour, first.minute, second.meridiem === 'pm' ? 'am' : 'pm');
+    }
+    return { start, end };
+  }
+
+  // Start and end for a calendar entry. Ghana keeps GMT all year, so church times are UTC.
+  // An event with no readable time becomes an all-day entry; one with only a start lasts an hour.
   function calendarTimes(event) {
     const [year, month, day] = event.event_date.split('-').map(Number);
     const start = new Date(Date.UTC(year, month - 1, day));
-    const times = [...String(event.event_time || '').matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/gi)];
-
-    if (times.length === 0) {
+    const times = readTimes(event.event_time);
+    if (!times) {
       const end = new Date(start);
       end.setUTCDate(end.getUTCDate() + 1);
       return { start, end, allDay: true };
     }
-
-    const toMinutes = match => (Number(match[1]) % 12 + (match[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(match[2] || 0);
-
-    const startMinutes = toMinutes(times[0]);
-    start.setUTCHours(Math.floor(startMinutes / 60), startMinutes % 60);
-
     const end = new Date(start);
-    if (times.length > 1) {
-      const endMinutes = toMinutes(times[1]);
-      end.setUTCHours(Math.floor(endMinutes / 60), endMinutes % 60);
-      if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
+    start.setUTCMinutes(times.start);
+    if (times.end === null) {
+      end.setTime(start.getTime() + 60 * 60 * 1000);
     } else {
-      end.setUTCHours(end.getUTCHours() + 1);
+      end.setUTCMinutes(times.end);
+      if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
     }
     return { start, end, allDay: false };
   }
@@ -103,14 +133,26 @@
     }
 
     if (view === 'upcoming') {
-      const addLink = document.createElement('a');
-      addLink.href = googleCalendarUrl(event);
-      addLink.textContent = 'Add to Google Calendar';
-      const label = document.createElement('span');
-      label.className = 'visually-hidden';
-      label.textContent = `: ${event.title}`;
-      addLink.append(label);
-      item.append(addLink);
+      // Google Calendar opens in a new tab; the .ics file opens Apple Calendar (on an
+      // iPhone it offers "Add to Calendar") or Outlook.
+      const links = document.createElement('p');
+      links.className = 'event-calendar-links';
+      const calendarLink = (text, href, extra) => {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = text;
+        Object.entries(extra).forEach(([name, value]) => link.setAttribute(name, value));
+        const label = document.createElement('span');
+        label.className = 'visually-hidden';
+        label.textContent = `: ${event.title}`;
+        link.append(label);
+        return link;
+      };
+      links.append(
+        calendarLink('Add to Google Calendar', googleCalendarUrl(event), { target: '_blank', rel: 'noopener' }),
+        calendarLink('Apple or Outlook (.ics)', window.rtwcData.eventCalendarUrl(event.id), { download: '' })
+      );
+      item.append(links);
     }
     return item;
   }
