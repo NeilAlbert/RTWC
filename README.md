@@ -9,7 +9,7 @@ Website of The Church of Pentecost, Royal Temple Worship Centre.
   the database migrations, the three Edge Functions (`forms`, `feeds`, `backups`), who
   can do what, and the secrets to set.
 - Hosting: **Render** (a free static site), from this repository, at
-  `https://royal-temple-worship-centre.onrender.com`. `render.yaml` sets the build, the security
+  `https://rtwc.onrender.com`. `render.yaml` sets the build, the security
   headers and the `/admin` redirect. The build (`tools/build-site.mjs`) publishes only the pages and the
   `css`, `js`, `assets` and `admin` folders, never the docs, migrations or tools.
 
@@ -20,8 +20,8 @@ needed.
 ## Putting the site on Render
 
 1. On render.com (free): New > Blueprint > connect GitHub and choose the repository
-   `NeilAlbert/RTWC`. Render reads `render.yaml` and creates the static site
-   `royal-temple-worship-centre`. Apply it.
+   `NeilAlbert/RTWC`. Render reads `render.yaml` and creates (or adopts) the static site
+   `RTWC`. Apply it.
 2. It builds and goes live. Every push to `main` deploys again.
 3. Optional: add the church's domain under the site's Settings > Custom Domains, and
    set `SITE_URL` to it under Environment.

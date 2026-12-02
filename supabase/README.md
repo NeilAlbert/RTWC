@@ -46,9 +46,9 @@ The admin login page shows "Continue with Google" only while Google is switched 
 | What | Value |
 |---|---|
 | Callback (redirect) URL | `https://wczpdntfozlrfrjyvwdc.supabase.co/auth/v1/callback` |
-| Site address | `https://royal-temple-worship-centre.onrender.com` |
+| Site address | `https://rtwc.onrender.com` |
 
-In Supabase, Authentication > URL Configuration: set **Site URL** to the site address, and add `https://royal-temple-worship-centre.onrender.com/admin/login.html` to **Redirect URLs** (add the custom domain's `/admin/login.html` too when there is one).
+In Supabase, Authentication > URL Configuration: set **Site URL** to the site address, and add `https://rtwc.onrender.com/admin/login.html` to **Redirect URLs** (add the custom domain's `/admin/login.html` too when there is one).
 
 **Google** (free)
 
@@ -97,7 +97,7 @@ Project `rtwc`, in the Supabase dashboard. Nothing below goes in the repository.
 **Authentication**
 
 - [ ] Authentication > Sign In / Providers: turn off **Allow new users to sign up**.
-- [ ] Authentication > URL Configuration: set **Site URL** to the website's address (`https://royal-temple-worship-centre.onrender.com`; used by password recovery emails).
+- [ ] Authentication > URL Configuration: set **Site URL** to the website's address (`https://rtwc.onrender.com`; used by password recovery emails).
 - [ ] Optional: Authentication > Emails > SMTP Settings: send Supabase's own emails (password recovery) through the same Gmail account. Without it, Supabase's built-in sender is limited to a few emails an hour.
 
 **Edge Functions > Secrets**
@@ -111,7 +111,7 @@ Project `rtwc`, in the Supabase dashboard. Nothing below goes in the repository.
 | `FACEBOOK_PAGE_ID` | feeds | The page's numeric id (`PAGE_ID` in the old `server/.env`) |
 | `YOUTUBE_API_KEY` | feeds | YouTube Data API v3 key (from the old `server/.env`) |
 | `BACKUP_PASSPHRASE` | backups | At least 12 characters, for automatic backups. Generate one and keep it in a password manager: without it the automatic backups cannot be opened |
-| `ALLOWED_ORIGINS` | forms | The website's address(es), comma separated, e.g. `https://royal-temple-worship-centre.onrender.com` |
+| `ALLOWED_ORIGINS` | forms | The website's address(es), comma separated, e.g. `https://rtwc.onrender.com` |
 
 **After the secrets are set**
 

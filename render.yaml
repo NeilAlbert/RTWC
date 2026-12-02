@@ -7,7 +7,8 @@
 services:
   - type: web
     runtime: static
-    name: royal-temple-worship-centre
+    # The name must stay "RTWC": it is the existing Render static site this Blueprint manages.
+    name: RTWC
     branch: main
     autoDeploy: true
     buildCommand: node tools/build-site.mjs
