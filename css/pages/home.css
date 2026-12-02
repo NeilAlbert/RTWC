@@ -51,6 +51,11 @@
   font-weight: var(--weight-semibold);
 }
 
+/* The photo's <picture> wrapper (WebP with a JPEG fallback) adds no gap of its own. */
+.home-hero-photo picture {
+  display: block;
+}
+
 .home-hero-photo {
   min-width: 0;
 }

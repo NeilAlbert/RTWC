@@ -62,19 +62,31 @@
     observer.observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // Page title: words rise and fade in one after another.
+  // Page title: words rise and fade in one after another. The title is hidden at once,
+  // but split into words only after the web fonts have loaded, so each word is measured
+  // in its real font. If the fonts take too long, the title is shown without the effect.
   const title = document.querySelector('main h1');
   if (title) {
-    const split = SplitText.create(title, { type: 'words', aria: 'auto' });
-    gsap.set(split.words, { opacity: 0, y: 12 });
-    whenLoaderGone(() => {
-      gsap.to(split.words, {
-        opacity: 1,
-        y: 0,
-        duration: 0.5,
-        ease: EASE,
-        stagger: 0.05,
-        onComplete: () => split.revert()
+    gsap.set(title, { autoAlpha: 0 });
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const tooSlow = new Promise(resolve => setTimeout(() => resolve('slow'), 3000));
+    Promise.race([fontsReady, tooSlow]).then(result => {
+      if (result === 'slow') {
+        gsap.set(title, { clearProps: 'opacity,visibility' });
+        return;
+      }
+      const split = SplitText.create(title, { type: 'words', aria: 'auto' });
+      gsap.set(split.words, { opacity: 0, y: 12 });
+      gsap.set(title, { clearProps: 'opacity,visibility' });
+      whenLoaderGone(() => {
+        gsap.to(split.words, {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          ease: EASE,
+          stagger: 0.05,
+          onComplete: () => split.revert()
+        });
       });
     });
   }
@@ -84,6 +96,6 @@
     if (!event.matches) return;
     lenis.destroy();
     gsap.globalTimeline.clear();
-    gsap.set('main h1, main h1 *', { clearProps: 'opacity,transform' });
+    gsap.set('main h1, main h1 *', { clearProps: 'opacity,visibility,transform' });
   });
 })();
