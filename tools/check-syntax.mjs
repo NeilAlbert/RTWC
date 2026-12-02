@@ -1,5 +1,5 @@
 // tools/check-syntax.mjs: checks that every JavaScript file the website serves
-// parses, so a typo cannot reach Netlify. Plain scripts are checked as scripts
+// parses, so a typo cannot reach the live site. Plain scripts are checked as scripts
 // and files with import/export as modules. Exits with 1 on the first problem.
 //
 // Run it with: node tools/check-syntax.mjs

@@ -8,20 +8,23 @@ Website of The Church of Pentecost, Royal Temple Worship Centre.
   backups: **Supabase**, project `rtwc`. Everything about it is in `supabase/README.md`:
   the database migrations, the three Edge Functions (`forms`, `feeds`, `backups`), who
   can do what, and the secrets to set.
-- Hosting: **Netlify**, from this repository. `netlify.toml` sets the build and the
-  security headers. The build (`tools/build-site.mjs`) publishes only the pages and the
+- Hosting: **Vercel**, from this repository, at `https://royal-temple-worship-centre.vercel.app`. `vercel.json`
+  sets the build, the security headers and the `/admin` redirect. The build (`tools/build-site.mjs`) publishes only the pages and the
   `css`, `js`, `assets` and `admin` folders, never the docs, migrations or tools.
 
 There is no server of our own any more. The Node/Express/MySQL/Redis server that used to
 be in `server/` was replaced on 1 December 2026; it is in the git history if it is ever
 needed.
 
-## Putting the site on Netlify
+## Putting the site on Vercel
 
-1. In Netlify: Add new site > Import an existing project > GitHub > this repository.
-   Netlify reads `netlify.toml`, so leave the build settings as they are.
-2. Deploy. Every push to `main` deploys again.
-3. Optional: add the church's domain under Domain management.
+1. On vercel.com (the free Hobby plan): Add New > Project > Import the GitHub
+   repository `NeilAlbert/RTWC`. Name the project `royal-temple-worship-centre`.
+   Vercel reads `vercel.json`, so leave Framework Preset as "Other" and the build
+   settings as they are.
+2. Deploy. Every push to `main` deploys again, and other branches get preview links.
+3. Optional: add the church's domain under the project's Settings > Domains, and set
+   `SITE_URL` to it under Settings > Environment Variables.
 4. In Supabase, under Edge Functions > Secrets, set `ALLOWED_ORIGINS` to the site's
    address (for example `https://example.org,https://www.example.org`), so only the
    website can send the forms.
@@ -123,7 +126,7 @@ stream when the provider allows it and otherwise links to it.
 
 ## Search engines and link previews
 
-Every public page has a unique title and description in its HTML. When Netlify builds
+Every public page has a unique title and description in its HTML. When Vercel builds
 the site, `tools/build-site.mjs` also fills the `<!-- seo:head -->` line in each public
 page with:
 
@@ -132,10 +135,10 @@ page with:
   from Admin > Settings. Empty settings and `[ADD: ...]` placeholders are left out.
 
 It also writes `sitemap.xml` with the public pages and adds a `Sitemap:` line to
-`robots.txt`. The address used is Netlify's main address for the site, or `SITE_URL`
-when that is set in Netlify (Site configuration > Environment variables), for example
-to use the church's own domain. The Church details are read at build time, so after
-changing the address, phone or email in the admin, trigger a new deploy in Netlify.
+`robots.txt`. The address used is Vercel's main address for the project, or `SITE_URL`
+when that is set in Vercel (Settings > Environment Variables), for example to use the
+church's own domain. The Church details are read at build time, so after changing the
+address, phone or email in the admin, redeploy in Vercel (Deployments > Redeploy).
 A new public page needs the `<!-- seo:head -->` line to be listed in the sitemap.
 After going live, submit `https://<site-domain>/sitemap.xml` in Google Search Console.
 

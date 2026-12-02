@@ -1,5 +1,5 @@
 // tools/build-site.mjs: copies the files visitors may see into dist/, which
-// Netlify publishes (see netlify.toml), and adds what search engines and link
+// Vercel publishes (see vercel.json), and adds what search engines and link
 // previews need.
 //
 // Only these are copied, the same list the old Node server served: the public
@@ -14,8 +14,9 @@
 //   page also gets a Church description (JSON-LD) from the public settings in
 //   Supabase; a setting that is empty or still "[ADD: ...]" is left out.
 // - dist/sitemap.xml lists the public pages, and robots.txt gets a Sitemap: line.
-// The site's address is SITE_URL when set, otherwise the URL Netlify gives every
-// build (the site's main address). Without either, the line is removed and no
+// The site's address is SITE_URL when set (for a custom domain), otherwise the
+// main address Vercel gives every build (VERCEL_PROJECT_PRODUCTION_URL), so preview
+// builds point search engines at the real site too. Without either, the line is removed and no
 // sitemap is made, as before. Church details change only on the next deploy.
 //
 // Run it with: node tools/build-site.mjs
@@ -60,7 +61,8 @@ FOLDERS.forEach((folder) => {
 // ---------------------------------------------------------------------------
 /** The site's address without a trailing slash, or '' when there is none or it is not a bare http(s) address. */
 function siteUrl() {
-  const raw = (process.env.SITE_URL || process.env.URL || '').trim();
+  const vercel = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  const raw = (process.env.SITE_URL || (vercel ? `https://${vercel}` : '')).trim();
   if (!raw) return '';
   try {
     const url = new URL(raw);
@@ -170,4 +172,4 @@ if (base) {
 }
 
 console.log(`dist/ is ready: ${pages.length} pages and the ${FOLDERS.join(', ')} folders.`
-  + (base ? ` Search tags for ${base} on ${seoPages.length} pages, with sitemap.xml.` : ' No site address (SITE_URL or Netlify URL), so no search tags or sitemap.'));
+  + (base ? ` Search tags for ${base} on ${seoPages.length} pages, with sitemap.xml.` : ' No site address (SITE_URL or VERCEL_PROJECT_PRODUCTION_URL), so no search tags or sitemap.'));

@@ -1,5 +1,5 @@
 # Checks every push and pull request to main: every JavaScript file the website
-# serves must parse, and the Netlify build must produce dist/ (tools/). The data,
+# serves must parse, and the Vercel build must produce dist/ (tools/). The data,
 # sign-in, forms and backups live in Supabase (supabase/), so no database or
 # secret is needed here.
 
