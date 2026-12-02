@@ -75,6 +75,8 @@
 
     const status = make('p', { class: 'newsletter-status', role: 'status' });
     const help = make('p', { id: `${id}-help`, class: 'newsletter-help' }, TEXT.help);
+    // Absolute, because the sign-up also appears on 404.html, which is served at any address.
+    help.append(' ', make('a', { href: '/privacy.html' }, 'Privacy policy'));
 
     const form = make('form', { class: 'newsletter-form', novalidate: '', 'aria-labelledby': `${id}-heading` });
     form.append(label, row, error, trap, status, help);

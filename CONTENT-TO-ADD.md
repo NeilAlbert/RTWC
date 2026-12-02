@@ -77,6 +77,15 @@ These can't be set in the admin. They're written into the page files, so send me
 - [ ] **Web address (domain).** Connect the church's domain in Render (the site's Settings > Custom Domains). The build then puts it in every page, so links shared on WhatsApp or Facebook show the title, description and sharing image, and makes the sitemap for Google.
 - [ ] **Time zone note.** The service times say "All times are GMT". Is that right?
 
+## 5b. Privacy policy and terms of use
+
+`privacy.html` and `terms.html` describe what the website really does. Before relying on them:
+
+- [ ] **Who handles privacy requests:** the name or role (for example the Church Secretary), in `privacy.html`.
+- [ ] **How long information is kept:** messages, prayer requests and newsletter addresses, in `privacy.html`.
+- [ ] **Have both pages read by someone qualified,** for example against Ghana's Data Protection Act, 2012 (Act 843). They are not legal advice.
+- [ ] **Update the privacy policy** if the site starts collecting or sharing anything new, such as Google Analytics.
+
 ## 6. Before the site goes live (technical)
 
 The database is ready: the website now runs on Supabase, and the nine ministries from the old site are already in it (each still needs its meeting time, see section 2). What is left is setting up Supabase and Render: the checklist is under "Everything to add in Supabase" in `supabase/README.md`.
