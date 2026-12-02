@@ -1,0 +1,63 @@
+# Render Blueprint: the website as a free Render static site.
+#
+# The site is plain files; the data, sign-in, forms, feeds and backups are in
+# Supabase (see supabase/README.md). The build only copies the files visitors may
+# see into dist/ (tools/build-site.mjs), so docs, migrations and tools are never
+# published. Create it on render.com with New > Blueprint and this repository.
+services:
+  - type: web
+    runtime: static
+    name: royal-temple-worship-centre
+    branch: main
+    autoDeploy: true
+    buildCommand: node tools/build-site.mjs
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+
+    # /admin opens the login page, which sends a signed-in admin on to the dashboard.
+    routes:
+      - type: redirect
+        source: /admin
+        destination: /admin/login.html
+
+    headers:
+      # Every page: basic protections.
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+
+      # The admin: scripts, styles and data from this site and Supabase only (plus
+      # Google Fonts). No inline scripts or styles run. Images may be https links,
+      # because a photo or thumbnail can be given as a link.
+      - path: /admin/*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: blob: data:; connect-src 'self' https://wczpdntfozlrfrjyvwdc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - path: /admin/*
+        name: Referrer-Policy
+        value: same-origin
+      - path: /admin/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /admin/*
+        name: Cache-Control
+        value: no-store
+
+      # Styles, scripts and images can be cached by browsers for a day.
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /js/*
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=86400

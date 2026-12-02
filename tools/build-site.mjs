@@ -1,5 +1,5 @@
 // tools/build-site.mjs: copies the files visitors may see into dist/, which
-// Vercel publishes (see vercel.json), and adds what search engines and link
+// Render publishes (see render.yaml), and adds what search engines and link
 // previews need.
 //
 // Only these are copied, the same list the old Node server served: the public
@@ -15,8 +15,7 @@
 //   Supabase; a setting that is empty or still "[ADD: ...]" is left out.
 // - dist/sitemap.xml lists the public pages, and robots.txt gets a Sitemap: line.
 // The site's address is SITE_URL when set (for a custom domain), otherwise the
-// main address Vercel gives every build (VERCEL_PROJECT_PRODUCTION_URL), so preview
-// builds point search engines at the real site too. Without either, the line is removed and no
+// address Render gives every build (RENDER_EXTERNAL_URL). Without either, the line is removed and no
 // sitemap is made, as before. Church details change only on the next deploy.
 //
 // Run it with: node tools/build-site.mjs
@@ -61,8 +60,7 @@ FOLDERS.forEach((folder) => {
 // ---------------------------------------------------------------------------
 /** The site's address without a trailing slash, or '' when there is none or it is not a bare http(s) address. */
 function siteUrl() {
-  const vercel = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
-  const raw = (process.env.SITE_URL || (vercel ? `https://${vercel}` : '')).trim();
+  const raw = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || '').trim();
   if (!raw) return '';
   try {
     const url = new URL(raw);
@@ -172,4 +170,4 @@ if (base) {
 }
 
 console.log(`dist/ is ready: ${pages.length} pages and the ${FOLDERS.join(', ')} folders.`
-  + (base ? ` Search tags for ${base} on ${seoPages.length} pages, with sitemap.xml.` : ' No site address (SITE_URL or VERCEL_PROJECT_PRODUCTION_URL), so no search tags or sitemap.'));
+  + (base ? ` Search tags for ${base} on ${seoPages.length} pages, with sitemap.xml.` : ' No site address (SITE_URL or RENDER_EXTERNAL_URL), so no search tags or sitemap.'));

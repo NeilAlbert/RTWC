@@ -1,6 +1,6 @@
 # Supabase
 
-The website runs on Supabase: the database, admin sign-in, photo storage, the three public forms, the live and gallery feeds, the calendar feed and backups. The pages themselves are served by Vercel (`vercel.json`). The old Node/MySQL/Redis server was removed on 1 December 2026.
+The website runs on Supabase: the database, admin sign-in, photo storage, the three public forms, the live and gallery feeds, the calendar feed and backups. The pages themselves are served by Render (`render.yaml`). The old Node/MySQL/Redis server was removed on 1 December 2026.
 
 - Project: `rtwc` (ref `wczpdntfozlrfrjyvwdc`), London region (`eu-west-2`), free plan.
 - Database changes are in `migrations/`, oldest first. Apply new ones in order; never edit one that has already been applied.
@@ -11,7 +11,7 @@ The website runs on Supabase: the database, admin sign-in, photo storage, the th
 2. **Admin (done 1 December 2026).** Sign-in with Supabase Auth; admin pages read and write Supabase through `admin/js/supabaseBackend.js`, which answers the paths the Node server used; uploads go to the `media` bucket. Backups answer "not available yet" until they are rebuilt.
 3. **Public site (done 1 December 2026).** `js/data.js` answers the public pages' old `/api/...` reads from Supabase's REST API with the anon key. The contact, prayer and newsletter forms go to the `forms` Edge Function (`functions/forms`), which keeps the hidden trap field, allows 5 sends per form per visitor per 15 minutes (`form_rate_limits`, IPs stored only as salted hashes), and emails alerts through Gmail on port 465 when its secrets are set. The live stream, gallery and Church of Pentecost news still call `/api` until Phase 4.
 4. **Feeds (done 1 December 2026).** The `feeds` Edge Function (`functions/feeds`, deployed with JWT checks off because calendar apps cannot send a key and everything it serves is public) answers the Facebook live status and photos, the YouTube live status, and the events calendar feed (`/functions/v1/feeds/events/calendar.ics`). Facebook and YouTube answers are cached in `feed_cache`. The Church of Pentecost news endpoint was not moved: no page used it.
-5. **Backups and hosting (done 1 December 2026).** The `backups` Edge Function rebuilds Admin > Backups (see Backups below). `tools/build-site.mjs` builds the site (published on Netlify at first, on Vercel through `vercel.json` since 2 December 2026). The Node server, MySQL and Redis were removed, and the nine ministries from the old site were added by `20261201180000_seed_ministries.sql`.
+5. **Backups and hosting (done 1 December 2026).** The `backups` Edge Function rebuilds Admin > Backups (see Backups below). `tools/build-site.mjs` builds the site (published on Netlify at first, on Render through `render.yaml` since 2 December 2026). The Node server, MySQL and Redis were removed, and the nine ministries from the old site were added by `20261201180000_seed_ministries.sql`.
 
 ## Who can do what
 
@@ -46,14 +46,14 @@ The admin login page shows "Continue with Google" only while Google is switched 
 | What | Value |
 |---|---|
 | Callback (redirect) URL | `https://wczpdntfozlrfrjyvwdc.supabase.co/auth/v1/callback` |
-| Site address | `https://royal-temple-worship-centre.vercel.app` |
+| Site address | `https://royal-temple-worship-centre.onrender.com` |
 
-In Supabase, Authentication > URL Configuration: set **Site URL** to the site address, and add `https://royal-temple-worship-centre.vercel.app/admin/login.html` to **Redirect URLs** (add the custom domain's `/admin/login.html` too when there is one).
+In Supabase, Authentication > URL Configuration: set **Site URL** to the site address, and add `https://royal-temple-worship-centre.onrender.com/admin/login.html` to **Redirect URLs** (add the custom domain's `/admin/login.html` too when there is one).
 
 **Google** (free)
 
 1. Google Cloud Console (console.cloud.google.com): create a project, for example "RTWC website".
-2. APIs & Services > OAuth consent screen: User type External. App name "Royal Temple Worship Centre admin", your support email, authorised domains `supabase.co` and `vercel.app`. Scopes: email, profile, openid. Add each admin's Gmail under Test users, or publish the app.
+2. APIs & Services > OAuth consent screen: User type External. App name "Royal Temple Worship Centre admin", your support email, authorised domains `supabase.co` and `onrender.com`. Scopes: email, profile, openid. Add each admin's Gmail under Test users, or publish the app.
 3. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application. Authorised JavaScript origins: the site address. Authorised redirect URIs: the callback URL above.
 4. Supabase > Authentication > Sign In / Providers > Google: switch on, paste the Client ID and Client Secret, save.
 
@@ -97,7 +97,7 @@ Project `rtwc`, in the Supabase dashboard. Nothing below goes in the repository.
 **Authentication**
 
 - [ ] Authentication > Sign In / Providers: turn off **Allow new users to sign up**.
-- [ ] Authentication > URL Configuration: set **Site URL** to the website's address (`https://royal-temple-worship-centre.vercel.app`; used by password recovery emails).
+- [ ] Authentication > URL Configuration: set **Site URL** to the website's address (`https://royal-temple-worship-centre.onrender.com`; used by password recovery emails).
 - [ ] Optional: Authentication > Emails > SMTP Settings: send Supabase's own emails (password recovery) through the same Gmail account. Without it, Supabase's built-in sender is limited to a few emails an hour.
 
 **Edge Functions > Secrets**
@@ -111,7 +111,7 @@ Project `rtwc`, in the Supabase dashboard. Nothing below goes in the repository.
 | `FACEBOOK_PAGE_ID` | feeds | The page's numeric id (`PAGE_ID` in the old `server/.env`) |
 | `YOUTUBE_API_KEY` | feeds | YouTube Data API v3 key (from the old `server/.env`) |
 | `BACKUP_PASSPHRASE` | backups | At least 12 characters, for automatic backups. Generate one and keep it in a password manager: without it the automatic backups cannot be opened |
-| `ALLOWED_ORIGINS` | forms | The website's address(es), comma separated, e.g. `https://royal-temple-worship-centre.vercel.app` |
+| `ALLOWED_ORIGINS` | forms | The website's address(es), comma separated, e.g. `https://royal-temple-worship-centre.onrender.com` |
 
 **After the secrets are set**
 

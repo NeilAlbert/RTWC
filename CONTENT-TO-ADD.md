@@ -74,9 +74,9 @@ These can't be set in the admin. They're written into the page files, so send me
 ## 5. Things to confirm
 
 - [ ] **Home page photo** (`assets/images/hero.jpg`). Does it show members of Royal Temple Worship Centre? If not, send a replacement, at least 2048 × 1365 px, landscape.
-- [ ] **Web address (domain).** Connect the church's domain in Vercel (the project's Settings > Domains). The build then puts it in every page, so links shared on WhatsApp or Facebook show the title, description and sharing image, and makes the sitemap for Google.
+- [ ] **Web address (domain).** Connect the church's domain in Render (the site's Settings > Custom Domains). The build then puts it in every page, so links shared on WhatsApp or Facebook show the title, description and sharing image, and makes the sitemap for Google.
 - [ ] **Time zone note.** The service times say "All times are GMT". Is that right?
 
 ## 6. Before the site goes live (technical)
 
-The database is ready: the website now runs on Supabase, and the nine ministries from the old site are already in it (each still needs its meeting time, see section 2). What is left is setting up Supabase and Vercel: the checklist is under "Everything to add in Supabase" in `supabase/README.md`.
+The database is ready: the website now runs on Supabase, and the nine ministries from the old site are already in it (each still needs its meeting time, see section 2). What is left is setting up Supabase and Render: the checklist is under "Everything to add in Supabase" in `supabase/README.md`.

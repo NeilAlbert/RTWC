@@ -24,7 +24,7 @@ assets/uploads/*
 # The previous admin, kept until the new one is confirmed. Not served.
 admin-old/
 
-# Build output (tools/build-site.mjs), published by Vercel
+# Build output (tools/build-site.mjs), published by Render
 dist/
 
 # Local deploy tool state (Netlify CLI, Vercel CLI)
