@@ -17,9 +17,9 @@
   <link rel="icon" href="assets/images/icon-48.png" sizes="48x48" type="image/png">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
   <link rel="preload" as="image" href="assets/images/logo-loader.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;1,400&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500;1,8..60,400&amp;display=swap">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-sans-3-normal-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-serif-4-normal-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="assets/vendor/lenis/lenis.css">
@@ -99,7 +99,7 @@
         <div class="home-hero-photo">
           <!-- VERIFY: confirm this photo shows members of Royal Temple Worship Centre. Replace it if not. -->
           <picture>
-            <source type="image/webp" srcset="assets/images/hero-1024.webp 1024w, assets/images/hero.webp 2048w" sizes="(min-width: 1024px) 50vw, 100vw">
+            <source type="image/webp" srcset="assets/images/hero-640.webp 640w, assets/images/hero-1024.webp 1024w, assets/images/hero.webp 2048w" sizes="(min-width: 1024px) 50vw, calc(100vw - 32px)">
             <img class="ph-landscape" src="assets/images/hero.jpg" alt="Members of the congregation seated in the church hall during a service." width="2048" height="1365" fetchpriority="high">
           </picture>
         </div>

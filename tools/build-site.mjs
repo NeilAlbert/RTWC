@@ -20,7 +20,8 @@
 //
 // Run it with: node tools/build-site.mjs
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,6 +54,108 @@ FOLDERS.forEach((folder) => {
     recursive: true,
     filter: (source) => !source.split(/[\\/]/).pop().startsWith('.'),
   });
+});
+
+// ---------------------------------------------------------------------------
+// Speed: one stylesheet per page, and file versions so assets can be cached long
+// ---------------------------------------------------------------------------
+// - Every local file a page links to (scripts, styles, images, fonts) gets ?v=
+//   and a short hash of its contents, and so do url(...) references in styles.
+//   A changed file gets a new address, so render.yaml can let browsers keep
+//   /assets/* for a year without anyone seeing an old copy.
+// - Each public page's stylesheets are joined, in order, into one minified file
+//   in assets/css/, named by its hash: one request instead of eight.
+// Admin pages keep their own stylesheets, and only their /assets/ links get a
+// version: the admin's scripts are modules that import each other and /js/
+// without one, and a second address for the same module would load it twice.
+// That is also why /js/ and /css/ keep a one-day cache (the admin is no-store).
+
+const versions = new Map();
+/** A short hash of a dist file's contents, or '' when there is no such file. */
+function versionOf(file) {
+  if (!versions.has(file)) versions.set(file, existsSync(file) && statSync(file).isFile() ? hash(readFileSync(file)) : '');
+  return versions.get(file);
+}
+function hash(content) {
+  return createHash('sha256').update(content).digest('hex').slice(0, 10);
+}
+const isLocal = (ref) => !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref);
+
+/** The address of a local reference from a file in fromDir, as a path from the site root, with ?v=. */
+function versioned(ref, fromDir, absolute) {
+  if (!isLocal(ref) || ref.includes('?')) return ref;
+  const file = ref.startsWith('/') ? join(out, ref) : join(fromDir, ref);
+  const version = versionOf(file);
+  if (!version) return ref;
+  const path = absolute ? `/${relative(out, file).split(sep).join('/')}` : ref;
+  return `${path}?v=${version}`;
+}
+
+/** Comments and extra spaces out. Only spaces next to { } ; , > go, so selectors such as "a :hover" keep their meaning. */
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+/** All files with this extension under a dist folder. */
+function filesIn(dir, ext) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return filesIn(path, ext);
+    return entry.name.endsWith(ext) ? [path] : [];
+  });
+}
+
+// url(...) in every stylesheet: from the site root, with a version. Done first,
+// so the joined files and the stylesheet versions include it.
+filesIn(out, '.css').forEach((file) => {
+  const css = readFileSync(file, 'utf8');
+  const updated = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g,
+    (match, quote, ref) => (isLocal(ref) && !ref.startsWith('data:') ? `url("${versioned(ref, dirname(file), true)}")` : match));
+  if (updated !== css) writeFileSync(file, updated);
+});
+
+const STYLESHEET = /[ \t]*<link rel="stylesheet" href="([^"]+)">\r?\n?/g;
+const publicPages = pages.filter((file) => file.endsWith('.html'));
+mkdirSync(join(out, 'assets', 'css'), { recursive: true });
+let joined = 0;
+publicPages.forEach((file) => {
+  const path = join(out, file);
+  let html = readFileSync(path, 'utf8');
+  const links = [...html.matchAll(STYLESHEET)].filter((match) => isLocal(match[1]));
+  if (links.length > 1) {
+    const css = minifyCss(links.map((match) => readFileSync(join(out, match[1]), 'utf8')).join('\n'));
+    const name = `${hash(css)}.css`;
+    writeFileSync(join(out, 'assets', 'css', name), css);
+    let first = true;
+    html = html.replace(STYLESHEET, (match, href) => {
+      if (!isLocal(href)) return match;
+      if (!first) return '';
+      first = false;
+      return match.replace(href, `/assets/css/${name}`);
+    });
+    joined += 1;
+  }
+  writeFileSync(path, html);
+});
+
+// ?v= on every local src, href and srcset in the public pages, and on the
+// /assets/ ones in the admin pages.
+[...publicPages.map((file) => join(out, file)), ...filesIn(join(out, 'admin'), '.html')].forEach((path) => {
+  const fromDir = dirname(path);
+  const adminPage = relative(out, path).startsWith(`admin${sep}`);
+  const version = (ref) => (adminPage && !ref.startsWith('/assets/') ? ref : versioned(ref, fromDir, false));
+  const html = readFileSync(path, 'utf8')
+    .replace(/\b(src|href)="([^"]+)"/g, (match, attr, ref) => (/\.html?$|\/$/.test(ref) ? match : `${attr}="${version(ref)}"`))
+    .replace(/\bsrcset="([^"]+)"/g, (match, list) => `srcset="${list.split(',').map((part) => {
+      const [ref, ...rest] = part.trim().split(/\s+/);
+      return [version(ref), ...rest].join(' ');
+    }).join(', ')}"`);
+  writeFileSync(path, html);
 });
 
 // ---------------------------------------------------------------------------
@@ -170,4 +273,5 @@ if (base) {
 }
 
 console.log(`dist/ is ready: ${pages.length} pages and the ${FOLDERS.join(', ')} folders.`
+  + ` Stylesheets joined on ${joined} pages.`
   + (base ? ` Search tags for ${base} on ${seoPages.length} pages, with sitemap.xml.` : ' No site address (SITE_URL or RENDER_EXTERNAL_URL), so no search tags or sitemap.'));
