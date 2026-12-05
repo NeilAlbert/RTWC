@@ -52,12 +52,20 @@
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    // Consent mode, the way Analytics reads it: everything denied by default, then
+    // an update for the one thing the visitor allowed. The advertising signals stay
+    // denied on purpose (the site shows no ads), so Analytics' consent page will
+    // always report a 0% rate for those; that is expected.
     window.gtag('consent', 'default', {
-      analytics_storage: 'granted',
+      analytics_storage: 'denied',
       ad_storage: 'denied',
       ad_user_data: 'denied',
-      ad_personalization: 'denied'
+      ad_personalization: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted'
     });
+    window.gtag('consent', 'update', { analytics_storage: 'granted' });
     // No Google signals or ad personalisation: the counts are for the church only.
     window.gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
     window.gtag('js', new Date());
@@ -108,7 +116,9 @@
       saveChoice('denied');
       closeNotice();
       if (loaded) {
-        // GA cannot be unloaded from a page that is open; stop it and clear its cookies.
+        // GA cannot be unloaded from a page that is open; tell it consent was
+        // withdrawn, stop it and clear its cookies.
+        window.gtag('consent', 'update', { analytics_storage: 'denied' });
         window[`ga-disable-${MEASUREMENT_ID}`] = true;
         clearCookies();
       }
