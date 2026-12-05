@@ -115,6 +115,16 @@
       if (element.dataset.dropWord) value = value.replace(new RegExp(`\\s+${element.dataset.dropWord}$`, 'i'), '').trim();
       if (!value || /^\[ADD/i.test(value)) return;
 
+      // Longer text: a blank line in the setting starts a new paragraph.
+      if ('paragraphs' in element.dataset) {
+        element.replaceChildren(...value.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean).map(text => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          return paragraph;
+        }));
+        return;
+      }
+
       if (element.tagName === 'UL') {
         element.replaceChildren(...value.split('\n').filter(line => line.trim()).map(line => listRow(line.trim())));
         return;

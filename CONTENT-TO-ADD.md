@@ -22,6 +22,7 @@ Type these in once and every page picks them up.
 - [ ] **Welcome message.** The first paragraph of the home page. A draft is already there. Change it if the wording isn't right.
 - [ ] **Mission statement.** Shown on the home page and the About page. Use the official Church of Pentecost wording.
 - [ ] **Vision statement.** Same places as the mission statement, also in the official wording.
+- [ ] **Our history** (under About). The About page's "Our History": the year the assembly started, how it began, and its district and area. Leave a blank line between paragraphs.
 - [ ] **Featured verse: text and reference.** The verse band on the home page only appears once both are filled in.
 
 ### Watch live
@@ -68,7 +69,6 @@ Use only real photos of Royal Temple Worship Centre, and only with permission fr
 
 These can't be set in the admin. They're written into the page files, so send me the words and I'll add them.
 
-- [ ] **Short history of the assembly.** About page: the year it started, how it began, and its district and area.
 - [ ] **Statement of Faith / Tenets.** About page. This must be copied from an official Church of Pentecost source, not from memory. Tell me where to take it from.
 
 ## 5. Things to confirm

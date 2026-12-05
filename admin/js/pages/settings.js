@@ -66,6 +66,13 @@ const PANELS = [
     fields: [
       { key: 'mission_statement', label: 'Mission statement', type: 'textarea', rows: 4 },
       { key: 'vision_statement', label: 'Vision statement', type: 'textarea', rows: 4 },
+      {
+        key: 'church_history',
+        label: 'Our history',
+        type: 'textarea',
+        rows: 8,
+        help: 'A short history of the assembly: the year it was established, how it began, and its district and area. Leave a blank line between paragraphs.',
+      },
     ],
   },
   {

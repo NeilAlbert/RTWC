@@ -315,6 +315,12 @@ main > .wrap {
   min-width: 0;
 }
 
+/* Text from a setting split into paragraphs (data-paragraphs), such as the About
+   page's history: no extra space after the last one. */
+[data-paragraphs] > :last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- Components ---------- */
 
 .note {

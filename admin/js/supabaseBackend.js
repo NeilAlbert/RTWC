@@ -460,6 +460,7 @@ const SETTINGS = {
   welcome_message: { max: 2000 },
   mission_statement: { max: 2000 },
   vision_statement: { max: 2000 },
+  church_history: { max: 5000 },
   youtube_channel_url: { max: 500, check: isHttpUrl, message: LINK },
   youtube_live_video_id: { max: 11, check: (v) => /^[A-Za-z0-9_-]{11}$/.test(v), message: 'A YouTube video ID is exactly 11 letters, numbers, - or _.' },
   facebook_live_url: { max: 500, check: isHttpUrl, message: LINK },
