@@ -1,6 +1,8 @@
-/* Google Analytics 4, loaded only after the visitor agrees.
+/* Google Analytics, through the church's Google tag (a Tag Manager container),
+   loaded only after the visitor agrees.
 
-   Until MEASUREMENT_ID is filled in, this file does nothing. When it is set:
+   The container GTM-KN5L3LQB holds the Analytics tag for G-LRP53NHWT6, so this is
+   the only Google tag on the page (Google asks for no more than one). When set:
    - a visitor who has not chosen yet sees a short notice with "Allow analytics"
      and "No thanks";
    - Google's script is fetched only after "Allow analytics";
@@ -9,9 +11,11 @@
    Admin pages do not load this file, so admins are never counted. */
 
 (() => {
-  // The GA4 measurement ID, from Analytics > Admin > Data streams. It looks like G-XXXXXXXXXX.
+  // From Tag Manager (or Analytics > Admin > Data streams > Google tag). Looks like GTM-XXXXXXX.
+  const CONTAINER_ID = 'GTM-KN5L3LQB';
+  // The Analytics property inside that container, used to switch it off if the visitor changes their mind.
   const MEASUREMENT_ID = 'G-LRP53NHWT6';
-  if (!/^G-[A-Z0-9]+$/.test(MEASUREMENT_ID)) return;
+  if (!/^GTM-[A-Z0-9]+$/.test(CONTAINER_ID)) return;
 
   const STORAGE_KEY = 'rtwc-analytics-consent';
   let loaded = false;
@@ -54,12 +58,14 @@
       ad_user_data: 'denied',
       ad_personalization: 'denied'
     });
+    // No Google signals or ad personalisation: the counts are for the church only.
+    window.gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
     window.gtag('js', new Date());
-    window.gtag('config', MEASUREMENT_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
 
+    // Google's own snippet, written as a file because the site allows no inline scripts.
     const script = document.createElement('script');
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER_ID}`;
     document.head.append(script);
   }
 
