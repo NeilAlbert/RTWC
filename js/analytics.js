@@ -1,8 +1,9 @@
 /* Google Analytics, through the church's Google tag (a Tag Manager container),
    loaded only after the visitor agrees.
 
-   The container GTM-KN5L3LQB holds the Analytics tag for G-LRP53NHWT6, so this is
-   the only Google tag on the page (Google asks for no more than one). When set:
+   The Google tag GTM-KN5L3LQB holds the Analytics tag for G-LRP53NHWT6. The Tag
+   Manager container GTM-WSVBXMFK is loaded with it, for any other tags the church
+   adds there; both share one dataLayer and the same consent. When set:
    - a visitor who has not chosen yet sees a short notice with "Allow analytics"
      and "No thanks";
    - Google's script is fetched only after "Allow analytics";
@@ -13,6 +14,9 @@
 (() => {
   // From Tag Manager (or Analytics > Admin > Data streams > Google tag). Looks like GTM-XXXXXXX.
   const CONTAINER_ID = 'GTM-KN5L3LQB';
+  // The church's Tag Manager container, for tags added later in tagmanager.google.com.
+  // Do not add another Analytics tag for G-LRP53NHWT6 there: visits would be counted twice.
+  const TAG_MANAGER_ID = 'GTM-WSVBXMFK';
   // The Analytics property inside that container, used to switch it off if the visitor changes their mind.
   const MEASUREMENT_ID = 'G-LRP53NHWT6';
   if (!/^GTM-[A-Z0-9]+$/.test(CONTAINER_ID)) return;
@@ -70,11 +74,17 @@
     window.gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
     window.gtag('js', new Date());
 
-    // Google's own snippet, written as a file because the site allows no inline scripts.
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER_ID}`;
-    document.head.append(script);
+    // Tag Manager's start event, as in its standard snippet.
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    // Google's own snippets, written as a file because the site allows no inline scripts.
+    [CONTAINER_ID, TAG_MANAGER_ID].forEach(id => {
+      if (!/^GTM-[A-Z0-9]+$/.test(id)) return;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
+      document.head.append(script);
+    });
   }
 
   function element(tag, className, text) {
