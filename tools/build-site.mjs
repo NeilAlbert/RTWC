@@ -238,13 +238,19 @@ function churchJsonLd(base, settings) {
 
 function headTags(file, base, settings) {
   const url = `${base}${pagePath(file)}`;
+  // The link preview picture from Admin > Settings > Photos, when one is uploaded
+  // (its size is not known here, so none is given), otherwise the home photo.
+  const uploaded = filled(settings, 'photo_share');
+  const share = /^https:\/\/[^\s<>"'`]+$/i.test(uploaded) ? uploaded : '';
   const lines = [
     `<link rel="canonical" href="${escapeXml(url)}">`,
     `<meta property="og:url" content="${escapeXml(url)}">`,
-    `<meta property="og:image" content="${escapeXml(base + SHARE_IMAGE.path)}">`,
-    `<meta property="og:image:width" content="${SHARE_IMAGE.width}">`,
-    `<meta property="og:image:height" content="${SHARE_IMAGE.height}">`,
-    `<meta property="og:image:alt" content="${escapeXml(SHARE_IMAGE.alt)}">`,
+    `<meta property="og:image" content="${escapeXml(share || base + SHARE_IMAGE.path)}">`,
+    ...(share ? [] : [
+      `<meta property="og:image:width" content="${SHARE_IMAGE.width}">`,
+      `<meta property="og:image:height" content="${SHARE_IMAGE.height}">`,
+    ]),
+    `<meta property="og:image:alt" content="${escapeXml(share ? `${CHURCH_NAME}.` : SHARE_IMAGE.alt)}">`,
   ];
   if (file === 'index.html') lines.push(`<script type="application/ld+json">\n${churchJsonLd(base, settings)}\n  </script>`);
   return lines.join('\n  ');

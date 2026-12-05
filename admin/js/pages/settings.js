@@ -10,6 +10,7 @@ import '../shell.js';
 import { el } from '../components/dom.js';
 import { api } from '../adminApi.js';
 import { createField } from '../components/form.js';
+import { createImageUpload } from '../components/imageUpload.js';
 import { showLoading, showError } from '../components/states.js';
 import { toast } from '../components/toast.js';
 
@@ -73,6 +74,17 @@ const PANELS = [
         rows: 8,
         help: 'A short history of the assembly: the year it was established, how it began, and its district and area. Leave a blank line between paragraphs.',
       },
+    ],
+  },
+  {
+    heading: 'Photos',
+    intro: 'The fixed photos on the website. Each one is cropped to fill its space, so keep the main subject near the middle. Use only real photos of the church, and only with permission from the people in them. Leaders\' photos, sermon thumbnails and ministry icons are added in their own sections.',
+    fields: [
+      { key: 'photo_home_hero', label: 'Home page: main photo', type: 'image', help: 'At the top of the home page, in a 3:2 shape (for example 2048 × 1365). With none, the current congregation photo is shown.' },
+      { key: 'photo_home_congregation', label: 'Home page: congregation at worship', type: 'image', help: 'Beside the mission and vision, upright 4:5 (for example 1200 × 1500).' },
+      { key: 'photo_home_sermon', label: 'Home page: sermons picture', type: 'image', help: 'Beside "Sermons", 16:9 (for example 1600 × 900). The newest sermon\'s own thumbnail is shown instead when it has one.' },
+      { key: 'photo_church_building', label: 'About page: church building', type: 'image', help: 'Beside "Our History", 3:2 (for example 1600 × 1067).' },
+      { key: 'photo_share', label: 'Link preview picture', type: 'image', help: 'Shown when someone shares a link to the site on WhatsApp, Facebook and similar, 1200 × 630. It changes the next time the website is published. With none, the home page photo is used.' },
     ],
   },
   {
@@ -200,7 +212,7 @@ function render({ values, limits }) {
     if (panel.intro) body.append(el('p', { class: 'panel-intro', text: panel.intro }));
     panel.fields.forEach((config) => {
       if (!Object.prototype.hasOwnProperty.call(values, config.key)) return;
-      const field = createField({
+      const field = config.type === 'image' ? createImageUpload({ name: config.key, label: config.label, help: config.help }) : createField({
         ...config,
         name: config.key,
         maxLength: config.type === 'checkbox' || config.type === 'select' ? undefined : limits[config.key],
@@ -256,6 +268,12 @@ function render({ values, limits }) {
     if (saving) return;
     Object.values(fields).forEach((field) => field.clearError());
     showBanner('');
+
+    const uploading = Object.values(fields).find((field) => field.isBusy && field.isBusy());
+    if (uploading) {
+      showBanner('Wait for the photo to finish uploading, then save.');
+      return;
+    }
 
     const changed = changes();
     if (Object.keys(changed).length === 0) {

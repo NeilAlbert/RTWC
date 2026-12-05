@@ -107,8 +107,51 @@
     }
   });
 
+  // Photos from Admin > Settings > Photos. Each place on a page is marked
+  // data-photo="<setting key>": an empty space (.ph-slot or .photo-slot) is
+  // replaced by the photo, cropped to the same shape; the home photo's <picture>
+  // keeps its place and only changes its picture. Pages can call
+  // window.rtwc.showPhoto too (the home page uses it for the newest sermon's
+  // thumbnail, which wins over the setting: data-photo-fixed).
+  const PHOTO_SIZES = { 'ph-wide': [1600, 900], 'ph-landscape': [1600, 1067], 'ph-portrait': [1200, 1500], 'ph-square': [1200, 1200] };
+
+  function showPhoto(element, url) {
+    if (!/^https:\/\/[^\s<>"'`]+$/i.test(url)) return element;
+    if (element.tagName === 'PICTURE') {
+      element.querySelectorAll('source').forEach(source => source.remove());
+      const image = element.querySelector('img');
+      image.removeAttribute('srcset');
+      image.src = url;
+      if (element.dataset.photoAlt) image.alt = element.dataset.photoAlt;
+      return element;
+    }
+    if (element.tagName === 'IMG') {
+      element.src = url;
+      return element;
+    }
+    const shape = element.dataset.photoShape || Object.keys(PHOTO_SIZES).find(name => element.classList.contains(name)) || 'ph-landscape';
+    const image = document.createElement('img');
+    image.className = shape;
+    [image.width, image.height] = PHOTO_SIZES[shape];
+    image.alt = element.dataset.photoAlt || '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = url;
+    // The marks stay on the photo, so a later call finds the same place.
+    Object.assign(image.dataset, element.dataset);
+    element.replaceWith(image);
+    return image;
+  }
+  window.rtwc = window.rtwc || {};
+  window.rtwc.showPhoto = showPhoto;
+
   settings.then(values => {
     if (!values) return;
+    document.querySelectorAll('[data-photo]').forEach(element => {
+      if (element.dataset.photoFixed) return;
+      const url = (values[element.dataset.photo] || '').trim();
+      if (url) showPhoto(element, url);
+    });
     document.querySelectorAll('[data-setting]').forEach(element => {
       let value = (values[element.dataset.setting] || '').trim();
       // The page already says "District" or "Area" after the name; drop it if it was typed too.
@@ -209,5 +252,5 @@
     return payload.data;
   }
 
-  window.rtwc = { settings, formatDate, formatTime, getJSON };
+  Object.assign(window.rtwc, { settings, formatDate, formatTime, getJSON });
 })();

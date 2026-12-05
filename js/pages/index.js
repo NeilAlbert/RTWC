@@ -127,6 +127,14 @@
       .join(', ');
     latest.replaceChildren(title, details);
 
+    // The sermon's own thumbnail, when it has one, in place of the Settings photo.
+    const thumbnail = typeof sermon.thumbnail_url === 'string' ? sermon.thumbnail_url.trim() : '';
+    const photo = document.querySelector('[data-photo="photo_home_sermon"]');
+    if (photo && /^https:\/\//i.test(thumbnail)) {
+      photo.dataset.photoFixed = '1';
+      window.rtwc.showPhoto(photo, thumbnail);
+    }
+
     const url = typeof sermon.video_url === 'string' ? sermon.video_url.trim() : '';
     if (/^https?:\/\/[^\s<>"'`]+$/i.test(url)) {
       const watch = document.createElement('a');

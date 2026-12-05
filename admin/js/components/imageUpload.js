@@ -123,6 +123,7 @@ export function createImageUpload({ name, label, help, value = '', required = fa
     }
     setValue(result.data.url);
     status.textContent = 'Image uploaded.';
+    changed();
   });
 
   remove.addEventListener('click', () => {
@@ -130,7 +131,14 @@ export function createImageUpload({ name, label, help, value = '', required = fa
     status.textContent = 'Image removed.';
     setValue('');
     input.focus();
+    changed();
   });
+
+  // Tells the form the value changed (the upload finishes after the file input's
+  // own change event), so pages that count unsaved changes see it.
+  function changed() {
+    element.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 
   setValue(value);
 

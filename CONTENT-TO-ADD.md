@@ -51,17 +51,22 @@ Type these in once and every page picks them up.
 - [ ] **Events.** Add upcoming events. The home page shows the next three.
 - [ ] **Media / Gallery.** Upload photos for the Gallery page.
 
-## 3. Photos to supply
+## 3. Photos to upload
 
-Send these to me, or put them in `assets/images/` with these names. The sizes are the smallest that will look sharp.
+Upload these in **Admin > Settings > Photos**. Each shows on the website as soon as you save. The sizes are the smallest that will look sharp; a photo is cropped to fill its space, so keep the main subject near the middle.
 
-| Photo | Where it appears | File name | Size (px) |
-|---|---|---|---|
-| The church building | About page, Our History | `assets/images/church-building.jpg` | 1600 × 1067 |
-| The congregation at worship (upright) | Home page, Mission and Vision | `assets/images/congregation.jpg` | 1200 × 1500 |
-| A sermon thumbnail (default) | Home page, Sermons band | `assets/images/sermon-default.jpg` | 1600 × 900 |
-| Resident Pastor | About page | Upload in Admin > Leadership | 800 × 1000 |
-| Social sharing image | Shown when someone shares a link to the site | `assets/images/share.jpg` | 1200 × 630 |
+| Photo | Where it appears | Size (px) |
+|---|---|---|
+| Main photo (optional) | Top of the home page. Without one, the current congregation photo stays | 2048 × 1365 |
+| The congregation at worship (upright) | Home page, Mission and Vision | 1200 × 1500 |
+| Sermons picture | Home page, Sermons band (the newest sermon's own thumbnail wins when it has one) | 1600 × 900 |
+| The church building | About page, Our History | 1600 × 1067 |
+| Link preview picture | Shown when someone shares a link to the site; changes the next time the site is published | 1200 × 630 |
+| Resident Pastor and other leaders | About page; upload in **Admin > Leadership** | 800 × 1000 |
+| Sermon thumbnails | Sermons page; upload in **Admin > Sermons** | 1600 × 900 |
+| Ministry icons | Ministries page; upload in **Admin > Ministries** | square |
+
+The Gallery page shows the photos posted on the church's Facebook page, so new photos go there.
 
 Use only real photos of Royal Temple Worship Centre, and only with permission from the people in them.
 

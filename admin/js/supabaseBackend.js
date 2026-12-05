@@ -473,6 +473,11 @@ const SETTINGS = {
   announcement_enabled: { max: 1, check: (v) => v === '0' || v === '1', message: 'The announcement is either on or off.' },
   announcement_text: { max: 200 },
   announcement_link: { max: 500, check: isSiteLink, message: 'The link must start with https://, http://, or / for a page on this site.' },
+  photo_home_hero: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
+  photo_home_congregation: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
+  photo_home_sermon: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
+  photo_church_building: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
+  photo_share: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
   featured_verse_text: { max: 600 },
   featured_verse_ref: { max: 100 },
 };
