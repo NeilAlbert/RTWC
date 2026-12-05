@@ -30,6 +30,8 @@ const PANELS = [
     intro: 'Shown in the footer of every page and on the Contact page.',
     fields: [
       { key: 'church_address', label: 'Address', type: 'textarea', rows: 3, help: 'Each line here is shown on its own line.' },
+      { key: 'church_district', label: 'District', type: 'text', help: 'The name only, for example "Adenta". The home page reads "We are in the Adenta District".' },
+      { key: 'church_area', label: 'Area', type: 'text', help: 'The name only, for example "Accra". The home page adds "Accra Area".' },
       { key: 'phone_number', label: 'Phone number', type: 'text', autocomplete: 'off', validate: checkPhone },
       { key: 'helpline_number', label: 'Helpline number', type: 'text', help: 'Shown on the Contact page.', validate: checkPhone },
       {

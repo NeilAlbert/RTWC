@@ -451,6 +451,8 @@ const LINK = 'The link must start with http:// or https://.';
 
 const SETTINGS = {
   church_address: { max: 500 },
+  church_district: { max: 100 },
+  church_area: { max: 100 },
   phone_number: { max: 50, check: (v) => PHONE.test(v), message: 'Use only numbers, spaces and + ( ) - in the phone number.' },
   helpline_number: { max: 50, check: (v) => PHONE.test(v), message: 'Use only numbers, spaces and + ( ) - in the helpline number.' },
   email: { max: 254, check: (v) => EMAIL.test(v), message: 'Enter an email address such as office@example.org.' },

@@ -110,8 +110,10 @@
   settings.then(values => {
     if (!values) return;
     document.querySelectorAll('[data-setting]').forEach(element => {
-      const value = (values[element.dataset.setting] || '').trim();
-      if (!value) return;
+      let value = (values[element.dataset.setting] || '').trim();
+      // The page already says "District" or "Area" after the name; drop it if it was typed too.
+      if (element.dataset.dropWord) value = value.replace(new RegExp(`\\s+${element.dataset.dropWord}$`, 'i'), '').trim();
+      if (!value || /^\[ADD/i.test(value)) return;
 
       if (element.tagName === 'UL') {
         element.replaceChildren(...value.split('\n').filter(line => line.trim()).map(line => listRow(line.trim())));

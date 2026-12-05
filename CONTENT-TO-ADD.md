@@ -18,6 +18,7 @@ Type these in once and every page picks them up.
 
 ### Home page
 
+- [ ] **District and Area** (under Church details). The home page says "We are in the ... District, ... Area." Type only the names, without the words District and Area.
 - [ ] **Welcome message.** The first paragraph of the home page. A draft is already there. Change it if the wording isn't right.
 - [ ] **Mission statement.** Shown on the home page and the About page. Use the official Church of Pentecost wording.
 - [ ] **Vision statement.** Same places as the mission statement, also in the official wording.
@@ -67,7 +68,6 @@ Use only real photos of Royal Temple Worship Centre, and only with permission fr
 
 These can't be set in the admin. They're written into the page files, so send me the words and I'll add them.
 
-- [ ] **District and Area.** The home page says "We are in the [ADD: district] District, [ADD: area] Area."
 - [ ] **Short history of the assembly.** About page: the year it started, how it began, and its district and area.
 - [ ] **Statement of Faith / Tenets.** About page. This must be copied from an official Church of Pentecost source, not from memory. Tell me where to take it from.
 
