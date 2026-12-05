@@ -1,9 +1,10 @@
 /* Google Analytics, through the church's Google tag (a Tag Manager container),
    loaded only after the visitor agrees.
 
-   The Google tag GTM-KN5L3LQB holds the Analytics tag for G-LRP53NHWT6. The Tag
-   Manager container GTM-WSVBXMFK is loaded with it, for any other tags the church
-   adds there; both share one dataLayer and the same consent. When set:
+   The Google tag GTM-KN5L3LQB holds the Analytics tag for G-LRP53NHWT6 and loads
+   only after consent. The Tag Manager container GTM-WSVBXMFK is loaded on every
+   page by the <head> (see js/tag-manager.js); both share one dataLayer and the
+   same consent. When set:
    - a visitor who has not chosen yet sees a short notice with "Allow analytics"
      and "No thanks";
    - Google's script is fetched only after "Allow analytics";
@@ -14,9 +15,6 @@
 (() => {
   // From Tag Manager (or Analytics > Admin > Data streams > Google tag). Looks like GTM-XXXXXXX.
   const CONTAINER_ID = 'GTM-KN5L3LQB';
-  // The church's Tag Manager container, for tags added later in tagmanager.google.com.
-  // Do not add another Analytics tag for G-LRP53NHWT6 there: visits would be counted twice.
-  const TAG_MANAGER_ID = 'GTM-WSVBXMFK';
   // The Analytics property inside that container, used to switch it off if the visitor changes their mind.
   const MEASUREMENT_ID = 'G-LRP53NHWT6';
   if (!/^GTM-[A-Z0-9]+$/.test(CONTAINER_ID)) return;
@@ -55,7 +53,7 @@
     if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
     // Consent mode, the way Analytics reads it: everything denied by default, then
     // an update for the one thing the visitor allowed. The advertising signals stay
     // denied on purpose (the site shows no ads), so Analytics' consent page will
@@ -74,17 +72,12 @@
     window.gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
     window.gtag('js', new Date());
 
-    // Tag Manager's start event, as in its standard snippet.
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-
-    // Google's own snippets, written as a file because the site allows no inline scripts.
-    [CONTAINER_ID, TAG_MANAGER_ID].forEach(id => {
-      if (!/^GTM-[A-Z0-9]+$/.test(id)) return;
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
-      document.head.append(script);
-    });
+    // Google's own snippet, written as a file because the site allows no inline scripts.
+    // Do not add an Analytics tag for G-LRP53NHWT6 in GTM-WSVBXMFK: visits would be counted twice.
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${CONTAINER_ID}`;
+    document.head.append(script);
   }
 
   function element(tag, className, text) {
