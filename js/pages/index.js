@@ -154,12 +154,29 @@
   }
 })();
 
-// The featured verse band shows only when both the text and the reference are
-// filled in and are not the "[ADD: ...]" placeholders the migration leaves.
+// The featured verse band. With a list of daily verses in Admin > Settings, it
+// shows today's verse from that list (King James words, fetched by the feeds
+// function). Otherwise, or when today's verse cannot be had, it shows the verse
+// typed in by hand, but only when both its text and reference are filled in and
+// are not the "[ADD: ...]" placeholders the migration leaves.
 (async () => {
   const band = document.getElementById('featured-verse');
   const values = await window.rtwc.settings;
   if (!band || !values) return;
+
+  if ((values.daily_verses || '').trim()) {
+    try {
+      const verse = await window.rtwc.getJSON('/api/verse/today');
+      if (verse && verse.text && verse.reference) {
+        document.getElementById('featured-verse-text').textContent = verse.text;
+        document.getElementById('featured-verse-ref').textContent = `${verse.reference} (${verse.translation || 'KJV'})`;
+        band.hidden = false;
+        return;
+      }
+    } catch (error) {
+      console.error('Could not load the daily verse.', error);
+    }
+  }
 
   const text = (values.featured_verse_text || '').trim();
   const reference = (values.featured_verse_ref || '').trim();

@@ -10,6 +10,7 @@
 //   GET /functions/v1/feeds/youtube/latest-live?videoId=
 //   GET /functions/v1/feeds/events/calendar.ics
 //   GET /functions/v1/feeds/events/<id>.ics     one event, as a file to download
+//   GET /functions/v1/feeds/verse/today         today's verse from the daily verses list
 //
 // Deployed with verify_jwt off: calendar apps cannot send a key, and everything
 // here is public. Answers from Facebook and YouTube are cached in feed_cache, so
@@ -23,6 +24,7 @@
 // Without them the live checks and gallery say they are unavailable, as before.
 // =============================================================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { readList, todaysIndex } from './verses.js';
 
 const GRAPH_BASE = 'https://graph.facebook.com/v20.0';
 const YT_BASE = 'https://www.googleapis.com/youtube/v3';
@@ -401,6 +403,57 @@ async function calendarFeed(): Promise<Response> {
 }
 
 // ---------------------------------------------------------------------------
+// Daily verse: one reference a day from the "daily_verses" setting, going round
+// the list, with its words from the King James Version (public domain) at
+// bible-api.com. Each reference's words are fetched once and kept in feed_cache,
+// so the service is asked about once a day. Visitors only ever contact Supabase.
+// ---------------------------------------------------------------------------
+const BIBLE_API = 'https://bible-api.com';
+const VERSE_TTL = 30 * 86400;        // a verse's words do not change
+const VERSE_STALE = 335 * 86400;
+const MAX_VERSE_TEXT = 1500;
+
+/** The KJV words of one checked reference, such as "John 4:23-24". */
+async function fetchKjv(reference: string): Promise<{ reference: string; text: string; translation: string }> {
+  const response = await fetch(`${BIBLE_API}/${encodeURIComponent(reference)}?translation=kjv`, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`Bible service answered ${response.status}`);
+  const body = await response.json();
+  const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_VERSE_TEXT);
+  if (!text) throw new Error('Bible service sent no text');
+  return { reference: String(body.reference || reference), text, translation: 'KJV' };
+}
+
+/** Seconds until midnight in Ghana (GMT), so browsers never keep yesterday's verse. */
+function secondsUntilMidnight(now = new Date()): number {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(60, Math.min(3600, Math.floor((next - now.getTime()) / 1000)));
+}
+
+async function verseToday(): Promise<Response> {
+  const { data: row, error } = await db.from('site_settings').select('setting_value').eq('setting_key', 'daily_verses').maybeSingle();
+  if (error) {
+    console.error('Daily verse could not read the list.', { code: error.code });
+    return json({ success: false, data: null, message: 'The daily verse is temporarily unavailable.' }, 503);
+  }
+  const references = readList(row?.setting_value || '').filter((item) => item.reference).map((item) => item.reference as string);
+  if (references.length === 0) return json({ success: true, data: null, message: 'No daily verses are listed.' }, 200, 300);
+
+  // Today's reference; if its words cannot be fetched (a chapter that does not
+  // exist, or the service is down with nothing cached), the next ones are tried.
+  const start = todaysIndex(references.length);
+  for (let i = 0; i < Math.min(3, references.length); i += 1) {
+    const reference = references[(start + i) % references.length];
+    try {
+      const verse = await cached(`verse:kjv:${reference.toLowerCase()}`, VERSE_TTL, VERSE_STALE, () => fetchKjv(reference));
+      return json({ success: true, data: verse, message: 'Today\'s verse.' }, 200, secondsUntilMidnight());
+    } catch (err) {
+      console.warn('Daily verse could not be fetched.', { reference, message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  return json({ success: true, data: null, message: 'The daily verse is temporarily unavailable.' }, 200, 300);
+}
+
+// ---------------------------------------------------------------------------
 // Routes
 // ---------------------------------------------------------------------------
 Deno.serve(async (request) => {
@@ -422,6 +475,7 @@ Deno.serve(async (request) => {
     case '/youtube/live-status': return youtubeStatus('live-status', url.searchParams.get('videoId') || '');
     case '/youtube/latest-live': return youtubeStatus('latest-live', url.searchParams.get('videoId') || '');
     case '/events/calendar.ics': return calendarFeed();
+    case '/verse/today': return verseToday();
     default: return json({ success: false, data: null, message: 'Not found.' }, 404);
   }
 });

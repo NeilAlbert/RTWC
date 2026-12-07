@@ -10,6 +10,8 @@
  * what actually protects the data; the checks here give admins clear messages.
  */
 
+import { readList, MAX_LINES } from './verseList.js';
+
 const auth = window.AdminAuth;
 const db = auth.client;
 
@@ -480,6 +482,12 @@ const SETTINGS = {
   photo_share: { max: 500, check: isHttpUrl, message: 'The photo must be an uploaded image.' },
   featured_verse_text: { max: 600 },
   featured_verse_ref: { max: 100 },
+  // One Bible reference per line (verseList.js); the feeds function picks one a day.
+  daily_verses: {
+    max: 16000,
+    check: (v) => { const items = readList(v); return items.length <= MAX_LINES && items.every((item) => item.reference); },
+    message: 'Every line must be a Bible reference such as John 4:23-24, with the full name of the book and at most 10 verses.',
+  },
 };
 
 async function adminSettings() {
