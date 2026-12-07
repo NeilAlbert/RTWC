@@ -97,15 +97,8 @@ const PANELS = [
   },
   {
     heading: 'Live stream',
-    intro: 'Used by the Live page. Your own stream, when it is on, is shown first; otherwise the page checks Facebook and YouTube.',
+    intro: 'Used by the Live page.',
     fields: [
-      {
-        key: 'own_stream_url',
-        label: 'Your own stream (Cloudflare live input link)',
-        type: 'url',
-        help: 'In the Cloudflare dashboard open Stream, then Live inputs, then your input, and copy any of its playback links. It starts with https://customer-…cloudflarestream.com/. The RTMPS address and stream key for OBS are on the same page. Leave empty to use only Facebook and YouTube.',
-        validate: (value) => (value && !/^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\/[a-f0-9]{32}(\/\S*)?$/.test(value) ? 'Paste a link from your Cloudflare live input. It starts with https://customer-…cloudflarestream.com/ followed by the input’s 32-character ID.' : ''),
-      },
       { key: 'youtube_channel_url', label: 'YouTube channel link', type: 'url', validate: checkHttp },
       {
         key: 'youtube_live_video_id',

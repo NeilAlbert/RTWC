@@ -41,7 +41,7 @@ services:
       # The admin also gets its own stricter policy below; a browser enforces both.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://wczpdntfozlrfrjyvwdc.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.cloudflarestream.com; frame-src https://www.google.com https://www.youtube-nocookie.com https://www.facebook.com https://*.cloudflarestream.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://wczpdntfozlrfrjyvwdc.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://www.google.com https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 
       # The admin: scripts, styles and data from this site and Supabase only. No inline scripts or styles run. Images may be https links,
       # because a photo or thumbnail can be given as a link.
