@@ -68,7 +68,10 @@
         // Only the login page takes a session from the address bar: that is where
         // Google sign-ins come back to.
         detectSessionInUrl: isLoginPage,
-        flowType: 'implicit',
+        // PKCE: Google sign-ins come back with a one-time code (?code=...), which the
+        // library swaps for a session using a secret it kept in this tab. No token
+        // ever appears in the address bar.
+        flowType: 'pkce',
       },
     })
     : null;
