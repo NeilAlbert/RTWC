@@ -9,6 +9,14 @@
    allowed in the Content-Security-Policy in render.yaml. */
 
 (() => {
+  // One address for the home page. Render serves /index.html as a real file and
+  // cannot redirect it, so the address bar is changed to / here, before Analytics
+  // reads it. The page itself does not reload.
+  if (/\/index\.html$/.test(window.location.pathname)) {
+    const path = window.location.pathname.replace(/index\.html$/, '');
+    window.history.replaceState(window.history.state, '', path + window.location.search + window.location.hash);
+  }
+
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
 
