@@ -1,10 +1,13 @@
-/* Watch Live page. Asks the API whether the church is live on YouTube or Facebook
-   and shows the stream. The YouTube and Facebook links come from Admin > Settings. */
+/* Watch Live page. Shows the church's own stream (a Cloudflare Stream live input,
+   broadcast from OBS with the church's own stream key) when it is on. Otherwise it
+   asks the API whether the church is live on YouTube or Facebook and shows that.
+   All the links come from Admin > Settings > Live stream. */
 
 (() => {
   const FACEBOOK_PAGE = 'https://www.facebook.com/cop.rtwc';
   const FACEBOOK_VIDEOS = `${FACEBOOK_PAGE}/videos`;
-  const NAMES = { youtube: 'YouTube', facebook: 'Facebook' };
+  const NAMES = { site: 'this website', youtube: 'YouTube', facebook: 'Facebook' };
+  const OWN_STREAM = /^https:\/\/(customer-[a-z0-9]+\.cloudflarestream\.com)\/([a-f0-9]{32})(?:\/|$)/;
 
   const status = document.getElementById('live-status');
   const offlinePanel = document.getElementById('live-offline');
@@ -12,10 +15,12 @@
   const nextService = document.getElementById('next-service');
   const watchLink = document.getElementById('watch-directly-link');
   const frames = {
+    site: document.getElementById('site-frame'),
     youtube: document.getElementById('youtube-frame'),
     facebook: document.getElementById('facebook-frame')
   };
   const buttons = {
+    site: document.getElementById('site-button'),
     youtube: document.getElementById('youtube-button'),
     facebook: document.getElementById('facebook-button')
   };
@@ -25,7 +30,7 @@
   const shareLink = document.getElementById('share-link');
   const recentServiceLink = document.getElementById('recent-service-link');
 
-  let settings = { youtubeVideoId: '', youtubeUrl: '', facebookUrl: FACEBOOK_PAGE, preferred: 'facebook', override: '' };
+  let settings = { ownStream: null, youtubeVideoId: '', youtubeUrl: '', facebookUrl: FACEBOOK_PAGE, preferred: 'facebook', override: '' };
   let streams = {};
 
   // Settings are typed in by an admin, so only links to the expected sites are used.
@@ -50,7 +55,9 @@
   function readSettings(values) {
     const videoId = (values.youtube_live_video_id || '').trim();
     const youtubeVideoId = /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : '';
+    const own = (values.own_stream_url || '').trim().match(OWN_STREAM);
     return {
+      ownStream: own ? { host: own[1], inputId: own[2] } : null,
       youtubeVideoId,
       youtubeUrl: trustedUrl(values.youtube_channel_url || '', ['youtube.com', 'youtu.be']) ||
         (youtubeVideoId ? `https://www.youtube.com/watch?v=${youtubeVideoId}` : ''),
@@ -112,7 +119,21 @@
     watchLink.textContent = `Watch on ${NAMES[platform]}`;
   }
 
+  // Cloudflare says whether the live input is receiving a broadcast at
+  // /<input id>/lifecycle; the answer is public and readable from any site.
+  async function checkOwnStream() {
+    const { host, inputId } = settings.ownStream;
+    const response = await fetch(`https://${host}/${inputId}/lifecycle`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`The stream check returned ${response.status}.`);
+    const answer = await response.json();
+    return { isLive: answer.live === true, video: { title: 'Live service' } };
+  }
+
   function embedUrl(platform, stream) {
+    if (platform === 'site') {
+      const { host, inputId } = settings.ownStream;
+      return `https://${host}/${inputId}/iframe?${new URLSearchParams({ autoplay: 'true', muted: 'true', letterboxColor: 'transparent' })}`;
+    }
     if (platform === 'youtube') {
       const videoId = stream.video?.videoId || settings.youtubeVideoId;
       return videoId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0` : '';
@@ -167,6 +188,7 @@
     showPageLinks(values);
 
     const checks = { facebook: () => fetchData('/api/facebook/live-status') };
+    if (settings.ownStream) checks.site = checkOwnStream;
     if (settings.youtubeVideoId) {
       checks.youtube = async () => {
         const video = await fetchData(`/api/youtube/live-status?videoId=${encodeURIComponent(settings.youtubeVideoId)}`);
@@ -191,17 +213,21 @@
     }
 
     // An admin can mark the stream as live when the automatic check misses it.
+    // With the church's own stream set up, that is the one marked live: its player
+    // waits for the broadcast by itself.
     if (settings.override === 'live' && !Object.values(streams).some(stream => stream.isLive)) {
-      const platform = settings.preferred === 'youtube' && settings.youtubeUrl ? 'youtube' : 'facebook';
+      const platform = settings.ownStream ? 'site'
+        : settings.preferred === 'youtube' && settings.youtubeUrl ? 'youtube' : 'facebook';
       streams[platform] = {
         isLive: true,
         video: platform === 'youtube' && settings.youtubeVideoId ? { videoId: settings.youtubeVideoId } : null
       };
     }
 
+    // The church's own stream comes first, then the platform chosen in Settings.
     const live = Object.keys(streams).filter(platform => streams[platform].isLive);
     if (live.length > 0) {
-      showStream(live.includes(settings.preferred) ? settings.preferred : live[0]);
+      showStream(live.includes('site') ? 'site' : live.includes(settings.preferred) ? settings.preferred : live[0]);
     } else if (Object.values(streams).every(stream => stream.failed)) {
       showOffline('We could not check whether a service is live.', 'Please use the links below to watch.');
     } else {
@@ -209,6 +235,7 @@
     }
   }
 
+  buttons.site.addEventListener('click', () => showStream('site'));
   buttons.youtube.addEventListener('click', () => showStream('youtube'));
   buttons.facebook.addEventListener('click', () => showStream('facebook'));
 

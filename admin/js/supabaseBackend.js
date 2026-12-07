@@ -52,6 +52,9 @@ function fromError(error, status) {
 // ---------------------------------------------------------------------------
 // Checks, the same as server/utils/validators.js and middleware/sanitizeInput.js
 // ---------------------------------------------------------------------------
+// A Cloudflare Stream live input: https://customer-<code>.cloudflarestream.com/<32-character id>/...
+const OWN_STREAM = /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\/[a-f0-9]{32}(\/[^\s<>"'`]*)?$/;
+
 function isHttpUrl(value) {
   try {
     const url = new URL(String(value));
@@ -464,6 +467,7 @@ const SETTINGS = {
   youtube_channel_url: { max: 500, check: isHttpUrl, message: LINK },
   youtube_live_video_id: { max: 11, check: (v) => /^[A-Za-z0-9_-]{11}$/.test(v), message: 'A YouTube video ID is exactly 11 letters, numbers, - or _.' },
   facebook_live_url: { max: 500, check: isHttpUrl, message: LINK },
+  own_stream_url: { max: 500, check: (v) => OWN_STREAM.test(v), message: 'Paste a link from your Cloudflare live input. It starts with https://customer-…cloudflarestream.com/ followed by the input’s 32-character ID.' },
   preferred_default_platform: { max: 20, check: (v) => ['youtube', 'facebook'].includes(v), message: 'Choose YouTube or Facebook.' },
   live_status_override: { max: 20, check: (v) => ['live', 'offline'].includes(v), message: 'Choose one of the live status options.' },
   next_service_title: { max: 150 },

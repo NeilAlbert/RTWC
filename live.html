@@ -6,10 +6,10 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSVBXMFK"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watch Live | Royal Temple Worship Centre</title>
-  <meta name="description" content="Watch services from Royal Temple Worship Centre live on Facebook or YouTube, and see when we broadcast.">
+  <meta name="description" content="Watch services from Royal Temple Worship Centre live on this website, Facebook or YouTube, and see when we broadcast.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Watch Live | Royal Temple Worship Centre">
-  <meta property="og:description" content="Watch services from Royal Temple Worship Centre live on Facebook or YouTube, and see when we broadcast.">
+  <meta property="og:description" content="Watch services from Royal Temple Worship Centre live on this website, Facebook or YouTube, and see when we broadcast.">
   <meta property="og:site_name" content="Royal Temple Worship Centre">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1F3864">
@@ -88,6 +88,7 @@
 
       <section class="section">
         <div class="live-player">
+          <iframe id="site-frame" title="Royal Temple Worship Centre live" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
           <iframe id="youtube-frame" title="Royal Temple Worship Centre live on YouTube" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe>
           <iframe id="facebook-frame" title="Royal Temple Worship Centre live on Facebook" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen hidden></iframe>
           <div class="live-offline" id="live-offline">
@@ -97,6 +98,7 @@
           </div>
         </div>
         <div class="live-platforms" id="platform-selector" role="group" aria-label="Where to watch" hidden>
+          <button type="button" class="button-plain" id="site-button" aria-pressed="false">This website</button>
           <button type="button" class="button-plain" id="youtube-button" aria-pressed="false">YouTube</button>
           <button type="button" class="button-plain" id="facebook-button" aria-pressed="false">Facebook</button>
         </div>
