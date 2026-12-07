@@ -13,6 +13,7 @@ import { createField } from '../components/form.js';
 import { createImageUpload } from '../components/imageUpload.js';
 import { showLoading, showError } from '../components/states.js';
 import { toast } from '../components/toast.js';
+import { readList, MAX_LINES } from '../verseList.js';
 
 const root = document.getElementById('page-root');
 
@@ -23,6 +24,16 @@ const SITE_PATH = /^\/(?!\/)[^\s<>"'`]*$/;
 
 const checkPhone = (value) => (value && !PHONE.test(value) ? 'Use only numbers, spaces and + ( ) - in the number.' : '');
 const checkHttp = (value) => (value && !HTTP.test(value) ? 'The link must start with http:// or https://.' : '');
+
+/** The daily verses list: every line a reference (admin/js/verseList.js). Names the first lines that are not. */
+function checkDailyVerses(value) {
+  const items = readList(value);
+  if (items.length > MAX_LINES) return `Use at most ${MAX_LINES} verses.`;
+  const wrong = items.filter((item) => item.problem);
+  if (wrong.length === 0) return '';
+  const first = wrong.slice(0, 3).map((item) => `line ${item.number} (${item.line}): ${item.problem}`).join(' ');
+  return `${wrong.length === 1 ? 'One line needs' : `${wrong.length} lines need`} fixing. ${first}${wrong.length > 3 ? ' …' : ''}`;
+}
 
 /** The panels in page order. Each field's key is a site_settings key. */
 const PANELS = [
@@ -89,9 +100,17 @@ const PANELS = [
   },
   {
     heading: 'Featured verse',
-    intro: 'A Bible verse in a navy band on the home page. The band is shown only when both fields are filled in.',
+    intro: 'A Bible verse in a navy band on the home page. With a list of daily verses, the band shows a new one from the list each day, by itself. Without a list, it shows the verse typed in below, when both of its fields are filled in.',
     fields: [
-      { key: 'featured_verse_text', label: 'Verse text', type: 'textarea', rows: 3, help: 'The words of the verse, without quotation marks.' },
+      {
+        key: 'daily_verses',
+        label: 'Daily verses',
+        type: 'textarea',
+        rows: 8,
+        help: 'One reference per line, such as John 4:23-24. Each day, at midnight Ghana time, the home page moves to the next line, and starts again at the top after the last. Only the references are needed: the words are filled in from the King James Version, which is free to use. Use the full name of the book, and at most 10 verses on a line.',
+        validate: checkDailyVerses,
+      },
+      { key: 'featured_verse_text', label: 'Verse text', type: 'textarea', rows: 3, help: 'Shown only when the daily verses list is empty. The words of the verse, without quotation marks.' },
       { key: 'featured_verse_ref', label: 'Reference', type: 'text', help: 'The book, chapter and verse, as you would like it printed under the verse.' },
     ],
   },

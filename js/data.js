@@ -173,8 +173,11 @@
     '/api/leadership': leadership
   };
 
-  /** /api/facebook/photos?after=x becomes the feeds function's /facebook/photos?after=x. */
-  const FEED_PATH = /^\/api\/((facebook|youtube)\/[a-z-]+)$/;
+  /**
+   * /api/facebook/photos?after=x becomes the feeds function's /facebook/photos?after=x,
+   * and /api/verse/today its /verse/today (the daily verse).
+   */
+  const FEED_PATH = /^\/api\/((facebook|youtube|verse)\/[a-z-]+)$/;
 
   /**
    * GET a public path. Resolves to { success, data, message } like the Node
