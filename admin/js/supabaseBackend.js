@@ -798,14 +798,13 @@ export async function startOAuth(provider) {
 export async function finishOAuth() {
   const params = new URLSearchParams(window.location.hash.slice(1));
   const query = new URLSearchParams(window.location.search);
-  const providerError = params.get('error') || query.get('error');
-  const returning = providerError || params.get('access_token');
+  const providerError = query.get('error') || params.get('error');
+  const returning = providerError || query.get('code');
   if (!returning) return null;
-  // Take the tokens and messages out of the address bar at once.
-  window.history.replaceState(null, '', window.location.pathname);
 
   if (providerError) {
-    const description = `${params.get('error_description') || query.get('error_description') || ''}`;
+    const description = `${query.get('error_description') || params.get('error_description') || ''}`;
+    window.history.replaceState(null, '', window.location.pathname);
     if (/sign ?ups? not allowed|signups not allowed|user not found/i.test(description)) {
       return fail(403, 'This account is not an admin of this website.');
     }
@@ -813,7 +812,11 @@ export async function finishOAuth() {
     return fail(401, 'The sign-in could not be completed. Try again, or log in with your email and password.');
   }
 
+  // The library swaps the one-time code for a session while it starts up;
+  // getSession waits for that. The code is then taken out of the address bar.
+  // It is useless to anyone else: it works once, and only with this tab's secret.
   const { data, error } = await db.auth.getSession();
+  window.history.replaceState(null, '', window.location.pathname);
   if (error || !data.session) return fail(401, 'The sign-in could not be completed. Try again, or log in with your email and password.');
   return confirmAdmin(data.session.user, data.session);
 }
