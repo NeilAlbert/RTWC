@@ -1812,38 +1812,7 @@ textarea[aria-invalid="true"] {
   }
 }
 
-/* Analytics consent notice (js/analytics.js). Floats over the page, so it carries
-   the one overlay shadow. Below the page loader, above everything else. */
-.consent-notice {
-  position: fixed;
-  left: var(--space-16);
-  right: var(--space-16);
-  bottom: var(--space-16);
-  z-index: 40;
-  max-width: 28rem;
-  padding: var(--space-24);
-  background-color: var(--surface-0);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--elevation-overlay);
-}
-
-.consent-notice-title {
-  margin: 0 0 var(--space-8);
-  font-size: var(--text-h3);
-}
-
-.consent-notice-text {
-  margin: 0 0 var(--space-16);
-  font-size: var(--text-16);
-}
-
-.consent-notice-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-}
-
+/* "Stop counting my visits" in the footer (js/analytics.js). */
 .consent-settings {
   padding: 0;
   background: none;
