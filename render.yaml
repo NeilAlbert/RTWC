@@ -20,6 +20,10 @@ services:
       - type: redirect
         source: /admin
         destination: /admin/login.html
+      # One address for the home page: /index.html is the same page as /.
+      - type: redirect
+        source: /index.html
+        destination: /
 
     headers:
       # Every page: basic protections.
